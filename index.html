@@ -120,7 +120,45 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .entry .e-arrow{margin-left:auto;font-size:24px;font-weight:800;flex:none;}
 .entry.cards{background:var(--blue);color:#fff;}
 .entry.game{background:var(--red);color:#fff;}
+.entry.match{background:var(--green);color:#fff;}
+.entry.order{background:var(--purple);color:#fff;}
 .home-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:8px;}
+
+/* ============ 翻牌配对 / 排一排 ============ */
+.play-tip{font-size:14px;font-weight:700;opacity:.6;text-align:center;margin:0 0 16px;}
+.match-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.match-card{aspect-ratio:3/3.4;perspective:600px;background:none;padding:0;}
+.mc-inner{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d;}
+.match-card.open .mc-inner,.match-card.matched .mc-inner{transform:rotateY(180deg);}
+.mc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:20px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);}
+.mc-back{background:var(--yellow);font-size:32px;}
+.match-card:active .mc-back{transform:scale(.95);}
+.mc-front{background:var(--card);transform:rotateY(180deg);flex-direction:column;gap:6px;
+  padding:6px;text-align:center;}
+.mc-front .art-emoji{font-size:42px;line-height:1;}
+.mc-front .swatch{width:44px;height:44px;}
+.mc-front .mc-word{font-family:var(--font-en);font-size:15px;font-weight:800;line-height:1.25;word-break:break-word;}
+.match-card.matched .mc-front{background:var(--green-soft);opacity:.55;box-shadow:none;}
+#order-slots{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+.slot{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;
+  box-shadow:var(--shadow-sm);padding:12px 14px;min-height:66px;border:2px solid transparent;}
+.slot.empty{background:transparent;box-shadow:none;border:2px dashed rgba(32,32,30,.18);}
+.slot.current{border:2px dashed var(--blue);background:var(--blue-soft);}
+.slot .s-num{width:28px;height:28px;flex:none;border-radius:50%;background:var(--yellow-soft);
+  font-family:var(--font-en);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;}
+.slot .s-art{font-size:30px;line-height:1;}
+.slot .s-en{font-family:var(--font-en);font-size:18px;font-weight:800;}
+.slot .s-cn{font-size:12px;font-weight:600;opacity:.55;margin-top:2px;}
+.slot .s-tick{margin-left:auto;color:var(--green);font-size:22px;font-weight:800;}
+.slot .s-when{margin-left:auto;font-size:12px;font-weight:700;color:var(--blue);}
+.order-pool{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pool-card{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:18px;
+  box-shadow:var(--shadow-sm);padding:16px 14px;text-align:left;transition:transform .15s;}
+.pool-card:active{transform:scale(.95);}
+.pool-card .art-emoji{font-size:30px;line-height:1;}
+.pool-card .p-en{font-family:var(--font-en);font-size:15px;font-weight:800;line-height:1.25;}
+.pool-card.used{visibility:hidden;}
 
 /* ============ 点读卡 ============ */
 .theme-tabs{display:flex;flex-wrap:nowrap;gap:10px;margin-bottom:20px;
@@ -306,6 +344,22 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
+    <button class="entry match" id="entry-match">
+      <span class="e-icon">🃏</span>
+      <span>
+        <span class="e-title">翻牌配对</span>
+        <p class="e-desc">图词翻翻配，考考小记性</p>
+      </span>
+      <span class="e-arrow">›</span>
+    </button>
+    <button class="entry order" id="entry-order">
+      <span class="e-icon">📋</span>
+      <span>
+        <span class="e-title">排一排</span>
+        <p class="e-desc">把一天的活动排好队</p>
+      </span>
+      <span class="e-arrow">›</span>
+    </button>
     <p class="home-tip">🔊 记得打开声音，效果更好哦</p>
   </section>
 
@@ -399,6 +453,69 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <div class="r-stars">⭐ <span id="r-star-num">8</span> / 8</div>
       <p class="r-desc" id="r-desc"></p>
       <button class="big-btn dark" id="replay-btn">🔁 再玩一次</button>
+      <button class="big-btn plain" data-go="home">🏠 回首页</button>
+    </div>
+  </section>
+
+  <!-- ============ 翻牌配对 ============ -->
+  <section id="view-match" class="view">
+    <div class="topbar">
+      <button class="btn-back" data-go="home" aria-label="返回首页">‹</button>
+      <h2>翻牌配对</h2>
+      <span class="star-count">⭐<span id="match-done">0</span></span>
+    </div>
+    <div id="match-play">
+      <div class="theme-tabs game-tabs" id="match-theme-tabs">
+        <button class="theme-tab on" data-gtheme="animals">🦁 动物</button>
+        <button class="theme-tab" data-gtheme="fruits">🍎 水果</button>
+        <button class="theme-tab" data-gtheme="colors">🎨 颜色</button>
+        <button class="theme-tab" data-gtheme="months">🗓️ 月份</button>
+        <button class="theme-tab" data-gtheme="weekdays">📅 星期</button>
+        <button class="theme-tab" data-gtheme="seasons">🌸 季节</button>
+        <button class="theme-tab" data-gtheme="numbers">🔢 数字</button>
+        <button class="theme-tab" data-gtheme="body">👃 身体</button>
+        <button class="theme-tab" data-gtheme="family">👨‍👩‍👧 家庭</button>
+        <button class="theme-tab" data-gtheme="rooms">🏠 房间</button>
+        <button class="theme-tab" data-gtheme="things">🛋️ 家居</button>
+        <button class="theme-tab" data-gtheme="actions">🏃 动作</button>
+        <button class="theme-tab" data-gtheme="routine">⏰ 作息</button>
+        <button class="theme-tab" data-gtheme="transport">🚌 交通</button>
+        <button class="theme-tab" data-gtheme="weather">☀️ 天气</button>
+      </div>
+      <p class="play-tip" id="match-hint">翻开两张牌，图片和单词配上对就收走～</p>
+      <div class="match-grid" id="match-grid"></div>
+    </div>
+    <div id="match-result" class="sticker result" style="display:none">
+      <span class="r-emoji">🎉</span>
+      <h3>配对成功！</h3>
+      <p class="r-en">Great Memory!</p>
+      <div class="r-stars">⭐ <span id="m-star-num">6</span> 对</div>
+      <p class="r-desc">图片和单词都配上对啦，你的小记性真棒！</p>
+      <button class="big-btn dark" id="match-replay">🔁 再玩一次</button>
+      <button class="big-btn plain" data-go="home">🏠 回首页</button>
+    </div>
+  </section>
+
+  <!-- ============ 排一排 ============ -->
+  <section id="view-order" class="view">
+    <div class="topbar">
+      <button class="btn-back" data-go="home" aria-label="返回首页">‹</button>
+      <h2>排一排 · 我的一天</h2>
+      <span class="star-count">⭐<span id="order-done">0</span></span>
+    </div>
+    <div id="order-play">
+      <p class="play-tip">按一天的顺序，点下面的卡片排好队</p>
+      <div id="order-slots"></div>
+      <p class="game-hint" id="order-hint"></p>
+      <div class="order-pool" id="order-pool"></div>
+    </div>
+    <div id="order-result" class="sticker result" style="display:none">
+      <span class="r-emoji">🌈</span>
+      <h3>你的一天排好啦！</h3>
+      <p class="r-en">My Day!</p>
+      <div class="r-stars">⭐ <span id="o-star-num">4</span> 步</div>
+      <p class="r-desc">听一听，这是你安排的一天～</p>
+      <button class="big-btn dark" id="order-replay">🔁 再玩一次</button>
       <button class="big-btn plain" data-go="home">🏠 回首页</button>
     </div>
   </section>
@@ -845,14 +962,180 @@ document.querySelectorAll("#game-theme-tabs .theme-tab").forEach(b=>{
 /* ============ 入口 ============ */
 $("#entry-cards").addEventListener("click", ()=>{ audio(); sTap(); go("cards"); });
 $("#entry-game").addEventListener("click", ()=>{ audio(); sTap(); go("game"); startGame(); });
+$("#entry-match").addEventListener("click", ()=>{ audio(); sTap(); go("match"); startMatch(); });
+$("#entry-order").addEventListener("click", ()=>{ audio(); sTap(); go("order"); startOrder(); });
+
+/* ============ 翻牌配对 ============ */
+const M = { theme:"animals", pairs:6, deck:[], first:null, lock:false, done:0 };
+
+function startMatch(){
+  M.done = 0; M.first = null; M.lock = false;
+  M.pairs = Math.min(6, THEMES[M.theme].words.length);
+  const words = shuffle(THEMES[M.theme].words).slice(0, M.pairs);
+  M.deck = shuffle(words.flatMap(w=>[
+    {key:w.en, kind:"pic", w:w},
+    {key:w.en, kind:"word", w:w}
+  ]));
+  $("#match-done").textContent = "0";
+  $("#match-result").style.display = "none";
+  $("#match-play").style.display = "block";
+  $("#match-hint").textContent = "翻开两张牌，图片和单词配上对就收走～";
+  document.querySelectorAll("#match-theme-tabs .theme-tab").forEach(b=>{
+    b.classList.toggle("on", b.dataset.gtheme === M.theme);
+  });
+  const grid = $("#match-grid");
+  grid.innerHTML = "";
+  M.deck.forEach((c,i)=>{
+    const b = document.createElement("button");
+    b.className = "match-card";
+    b.setAttribute("aria-label", "卡片 "+(i+1));
+    b.innerHTML = '<span class="mc-inner">'
+      + '<span class="mc-face mc-back">⭐</span>'
+      + '<span class="mc-face mc-front">'
+      + (c.kind === "pic" ? artHTML(c.w) : '<span class="mc-word">'+c.w.en+'</span>')
+      + '</span></span>';
+    b.addEventListener("click", ()=>flipMatch(i, b));
+    grid.appendChild(b);
+  });
+}
+function flipMatch(i, el){
+  if(M.lock || M.done >= M.pairs) return;
+  const c = M.deck[i];
+  if(el.classList.contains("open") || el.classList.contains("matched")) return;
+  sTap();
+  el.classList.add("open");
+  speak(c.w.en);
+  if(M.first === null){ M.first = i; return; }
+  const firstEl = document.querySelectorAll("#match-grid .match-card")[M.first];
+  const firstCard = M.deck[M.first];
+  M.lock = true;
+  if(firstCard.key === c.key){
+    el.classList.add("matched");
+    firstEl.classList.add("matched");
+    M.done++;
+    $("#match-done").textContent = M.done;
+    sCorrect();
+    burstStars(window.innerWidth/2, window.innerHeight*0.45, 10);
+    setTimeout(()=>speak(phrase(c.w)), 200);
+    M.first = null; M.lock = false;
+    if(M.done >= M.pairs){
+      setTimeout(()=>{
+        $("#match-play").style.display = "none";
+        $("#match-result").style.display = "block";
+        $("#m-star-num").textContent = M.pairs;
+        sWin(); burstStars(window.innerWidth/2, window.innerHeight*0.3, 20);
+      }, 900);
+    }
+  }else{
+    sWrong();
+    $("#match-hint").textContent = "不是一对哦，记住它们的位置～";
+    setTimeout(()=>{
+      el.classList.remove("open");
+      firstEl.classList.remove("open");
+      M.first = null; M.lock = false;
+    }, 900);
+  }
+}
+document.querySelectorAll("#match-theme-tabs .theme-tab").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    if(M.theme === b.dataset.gtheme) return;
+    M.theme = b.dataset.gtheme;
+    sTap(); startMatch();
+  });
+});
+$("#match-replay").addEventListener("click", ()=>{ sTap(); startMatch(); });
+
+/* ============ 排一排（我的一天） ============ */
+const O = { list:[], pool:[], step:0, total:4 };
+
+function startOrder(){
+  O.step = 0;
+  /* routine 词库本身按一天时间顺序排列，随机抽 4 个再按原序即为正确顺序 */
+  const picked = shuffle(THEMES.routine.words.map((w,i)=>({w:w, i:i})))
+    .slice(0, O.total).sort((a,b)=>a.i-b.i);
+  O.list = picked.map(p=>p.w);
+  O.pool = shuffle(O.list.slice());
+  $("#order-done").textContent = "0";
+  $("#order-result").style.display = "none";
+  $("#order-play").style.display = "block";
+  $("#order-hint").textContent = "";
+  $("#order-hint").className = "game-hint";
+  renderOrder();
+}
+function renderOrder(){
+  const slots = $("#order-slots");
+  slots.innerHTML = "";
+  for(let s=0; s<O.total; s++){
+    const d = document.createElement("div");
+    if(s < O.step){
+      const w = O.list[s];
+      d.className = "slot done";
+      d.innerHTML = '<span class="s-num">'+(s+1)+'</span>'
+        + '<span class="s-art">'+w.emoji+'</span>'
+        + '<span><span class="s-en">'+w.en+'</span><p class="s-cn">'+w.cn+'</p></span>'
+        + '<span class="s-tick">✓</span>';
+    }else{
+      d.className = "slot empty" + (s === O.step ? " current" : "");
+      d.innerHTML = '<span class="s-num">'+(s+1)+'</span>'
+        + '<span style="font-size:13px;font-weight:700;opacity:.5">'
+        + (s === O.step ? "这一步做什么？点下面卡片" : "待安排") + '</span>';
+    }
+    slots.appendChild(d);
+  }
+  const pool = $("#order-pool");
+  pool.innerHTML = "";
+  O.pool.forEach((w,i)=>{
+    if(!w) return;
+    const b = document.createElement("button");
+    b.className = "pool-card";
+    b.innerHTML = '<span class="art-emoji">'+w.emoji+'</span><span class="p-en">'+w.en+'</span>';
+    b.addEventListener("click", ()=>pickOrder(i, b));
+    pool.appendChild(b);
+  });
+}
+function pickOrder(i, el){
+  if(O.step >= O.total) return;
+  const w = O.pool[i];
+  if(!w) return;
+  const expected = O.list[O.step];
+  if(w.en === expected.en){
+    O.pool[i] = null;
+    O.step++;
+    $("#order-done").textContent = O.step;
+    sCorrect();
+    speak(phrase(w));
+    renderOrder();
+    if(O.step >= O.total){
+      setTimeout(()=>{
+        $("#order-play").style.display = "none";
+        $("#order-result").style.display = "block";
+        $("#o-star-num").textContent = O.total;
+        sWin();
+        burstStars(window.innerWidth/2, window.innerHeight*0.3, 20);
+        /* 把孩子排好的一天完整读出来 */
+        speak(O.list.map(x=>x.sentence).join(" "), null, null);
+      }, 900);
+    }
+  }else{
+    sWrong();
+    el.classList.add("shake");
+    setTimeout(()=>el.classList.remove("shake"), 450);
+    const hint = $("#order-hint");
+    hint.textContent = "先想想：第 "+(O.step+1)+" 步该做什么？";
+    hint.className = "game-hint bad";
+  }
+}
+$("#order-replay").addEventListener("click", ()=>{ sTap(); startOrder(); });
 
 /* 切后台时停止发音 */
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) hush(); });
 
-/* 支持 ?view=cards / ?view=game 直达玩法 */
+/* 支持 ?view=cards / game / match / order 直达玩法 */
 const directView = new URLSearchParams(location.search).get("view");
 if(directView === "cards"){ go("cards"); }
 else if(directView === "game"){ go("game"); startGame(); }
+else if(directView === "match"){ go("match"); startMatch(); }
+else if(directView === "order"){ go("order"); startOrder(); }
 </script>
 </body>
 </html>
