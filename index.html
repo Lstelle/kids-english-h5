@@ -588,7 +588,9 @@ function speak(text, rate, onend){
     if(!("speechSynthesis" in window)){ if(onend) onend(); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = rate || 0.6; u.pitch = 1.05; u.volume = 1;
+    /* 长句自动再降速，避免一口气读完听感赶 */
+    const autoRate = text.length > 24 ? 0.5 : 0.6;
+    u.lang = "en-US"; u.rate = rate || autoRate; u.pitch = 1.05; u.volume = 1;
     if(voiceEn) u.voice = voiceEn;
     if(onend) u.onend = ()=>{ try{ onend(); }catch(e){} };
     speechSynthesis.speak(u);
@@ -802,7 +804,7 @@ function pick(i, el, ev){
       if(G.idx >= G.total) finishGame(); else renderRound();
     };
     /* 人声鼓励 + 答案短句，说完稍停再进下一题；5 秒兜底 */
-    setTimeout(()=>speak(praise + " " + phrase(G.current), 0.65, ()=>setTimeout(advance, 350)), 250);
+    setTimeout(()=>speak(praise + " " + phrase(G.current), null, ()=>setTimeout(advance, 350)), 250);
     setTimeout(advance, 5000);
   }else{
     sWrong();
@@ -827,7 +829,7 @@ function finishGame(){
   $("#r-en").textContent = en;
   $("#r-desc").textContent = desc;
   sWin();
-  speak(en, 0.75);
+  speak(en);
   burstStars(window.innerWidth/2, window.innerHeight*0.3, 20);
 }
 $("#listen-btn").addEventListener("click", ()=>{ sTap(); if(G.current) speak(phrase(G.current)); });
