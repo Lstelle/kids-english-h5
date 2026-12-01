@@ -123,20 +123,31 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .home-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:8px;}
 
 /* ============ 点读卡 ============ */
-.theme-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
-.theme-tab{flex:1 1 28%;display:flex;align-items:center;justify-content:center;gap:6px;
+.theme-tabs{display:flex;flex-wrap:nowrap;gap:10px;margin-bottom:20px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 8px;}
+.theme-tabs::-webkit-scrollbar{display:none;}
+.theme-tab{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:6px;
   background:var(--card);border:var(--border);border-radius:18px;box-shadow:var(--shadow-sm);
-  padding:11px 0;font-size:15px;font-weight:800;transition:transform .15s,background .2s;}
+  padding:11px 16px;font-size:15px;font-weight:800;transition:transform .15s,background .2s;}
 .theme-tab:active{transform:scale(.93);}
 .theme-tab.on{color:#fff;}
-.theme-tab.on[data-theme="animals"],.theme-tab.on[data-gtheme="animals"]{background:var(--orange);}
-.theme-tab.on[data-theme="fruits"],.theme-tab.on[data-gtheme="fruits"]{background:var(--red);}
-.theme-tab.on[data-theme="colors"],.theme-tab.on[data-gtheme="colors"]{background:var(--purple);}
-.theme-tab.on[data-theme="months"],.theme-tab.on[data-gtheme="months"]{background:var(--blue);}
-.theme-tab.on[data-theme="weekdays"],.theme-tab.on[data-gtheme="weekdays"]{background:var(--green);}
-.theme-tab.on[data-theme="seasons"],.theme-tab.on[data-gtheme="seasons"]{background:var(--pink);}
+.theme-tab.on[data-theme="animals"],.theme-tab.on[data-gtheme="animals"],
+.theme-tab.on[data-theme="numbers"],.theme-tab.on[data-gtheme="numbers"],
+.theme-tab.on[data-theme="routine"],.theme-tab.on[data-gtheme="routine"]{background:var(--orange);}
+.theme-tab.on[data-theme="fruits"],.theme-tab.on[data-gtheme="fruits"],
+.theme-tab.on[data-theme="body"],.theme-tab.on[data-gtheme="body"],
+.theme-tab.on[data-theme="transport"],.theme-tab.on[data-gtheme="transport"]{background:var(--red);}
+.theme-tab.on[data-theme="colors"],.theme-tab.on[data-gtheme="colors"],
+.theme-tab.on[data-theme="things"],.theme-tab.on[data-gtheme="things"]{background:var(--purple);}
+.theme-tab.on[data-theme="months"],.theme-tab.on[data-gtheme="months"],
+.theme-tab.on[data-theme="rooms"],.theme-tab.on[data-gtheme="rooms"]{background:var(--blue);}
+.theme-tab.on[data-theme="weekdays"],.theme-tab.on[data-gtheme="weekdays"],
+.theme-tab.on[data-theme="actions"],.theme-tab.on[data-gtheme="actions"],
+.theme-tab.on[data-theme="weather"],.theme-tab.on[data-gtheme="weather"]{background:var(--green);}
+.theme-tab.on[data-theme="seasons"],.theme-tab.on[data-gtheme="seasons"],
+.theme-tab.on[data-theme="family"],.theme-tab.on[data-gtheme="family"]{background:var(--pink);}
 .game-tabs{margin-bottom:14px;}
-.game-tabs .theme-tab{padding:8px 0;font-size:14px;}
+.game-tabs .theme-tab{padding:8px 14px;font-size:14px;}
 .swipe-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:20px;}
 .flashcard{position:relative;text-align:center;padding:30px 20px 24px;overflow:hidden;}
 .flashcard .fc-tag{position:absolute;top:16px;left:16px;font-size:11px;padding:5px 12px;box-shadow:none;background:var(--yellow-soft);}
@@ -283,7 +294,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <span class="e-icon">🎴</span>
       <span>
         <span class="e-title">图词点读卡</span>
-        <p class="e-desc">6 大主题 · 47 张图词卡</p>
+        <p class="e-desc">15 大主题 · 118 张图词卡</p>
       </span>
       <span class="e-arrow">›</span>
     </button>
@@ -312,6 +323,15 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <button class="theme-tab" data-theme="months">🗓️ 月份</button>
       <button class="theme-tab" data-theme="weekdays">📅 星期</button>
       <button class="theme-tab" data-theme="seasons">🌸 季节</button>
+      <button class="theme-tab" data-theme="numbers">🔢 数字</button>
+      <button class="theme-tab" data-theme="body">👃 身体</button>
+      <button class="theme-tab" data-theme="family">👨‍👩‍👧 家庭</button>
+      <button class="theme-tab" data-theme="rooms">🏠 房间</button>
+      <button class="theme-tab" data-theme="things">🛋️ 家居</button>
+      <button class="theme-tab" data-theme="actions">🏃 动作</button>
+      <button class="theme-tab" data-theme="routine">⏰ 作息</button>
+      <button class="theme-tab" data-theme="transport">🚌 交通</button>
+      <button class="theme-tab" data-theme="weather">☀️ 天气</button>
     </div>
     <div class="sticker flashcard" id="flashcard">
       <span class="chip fc-tag" id="fc-tag">Animals</span>
@@ -349,6 +369,15 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
         <button class="theme-tab" data-gtheme="months">🗓️ 月份</button>
         <button class="theme-tab" data-gtheme="weekdays">📅 星期</button>
         <button class="theme-tab" data-gtheme="seasons">🌸 季节</button>
+        <button class="theme-tab" data-gtheme="numbers">🔢 数字</button>
+        <button class="theme-tab" data-gtheme="body">👃 身体</button>
+        <button class="theme-tab" data-gtheme="family">👨‍👩‍👧 家庭</button>
+        <button class="theme-tab" data-gtheme="rooms">🏠 房间</button>
+        <button class="theme-tab" data-gtheme="things">🛋️ 家居</button>
+        <button class="theme-tab" data-gtheme="actions">🏃 动作</button>
+        <button class="theme-tab" data-gtheme="routine">⏰ 作息</button>
+        <button class="theme-tab" data-gtheme="transport">🚌 交通</button>
+        <button class="theme-tab" data-gtheme="weather">☀️ 天气</button>
       </div>
       <div class="game-meta">
         <span id="round-label">第 1 / 8 关</span>
@@ -440,6 +469,95 @@ const THEMES = {
     {en:"summer",cn:"夏天",emoji:"🌞",sentence:"Summer is hot."},
     {en:"autumn",cn:"秋天",emoji:"🍂",sentence:"Leaves turn yellow in autumn."},
     {en:"winter",cn:"冬天",emoji:"⛄",sentence:"It snows in winter."}
+  ]},
+  numbers:{name:"数字",en:"Numbers",words:[
+    {en:"one",cn:"一",emoji:"1️⃣",sentence:"I have one apple."},
+    {en:"two",cn:"二",emoji:"2️⃣",sentence:"I have two apples."},
+    {en:"three",cn:"三",emoji:"3️⃣",sentence:"I have three apples."},
+    {en:"four",cn:"四",emoji:"4️⃣",sentence:"I have four apples."},
+    {en:"five",cn:"五",emoji:"5️⃣",sentence:"I have five apples."},
+    {en:"six",cn:"六",emoji:"6️⃣",sentence:"I have six apples."},
+    {en:"seven",cn:"七",emoji:"7️⃣",sentence:"I have seven apples."},
+    {en:"eight",cn:"八",emoji:"8️⃣",sentence:"I have eight apples."},
+    {en:"nine",cn:"九",emoji:"9️⃣",sentence:"I have nine apples."},
+    {en:"ten",cn:"十",emoji:"🔟",sentence:"I have ten apples."}
+  ]},
+  body:{name:"身体",en:"Body",words:[
+    {en:"head",cn:"头",emoji:"👦",sentence:"Touch your head."},
+    {en:"eyes",cn:"眼睛",emoji:"👀",sentence:"Touch your eyes."},
+    {en:"nose",cn:"鼻子",emoji:"👃",sentence:"Touch your nose."},
+    {en:"mouth",cn:"嘴巴",emoji:"👄",sentence:"Touch your mouth."},
+    {en:"ears",cn:"耳朵",emoji:"👂",sentence:"Touch your ears."},
+    {en:"hands",cn:"小手",emoji:"👐",sentence:"Clap your hands."},
+    {en:"feet",cn:"小脚",emoji:"🦶",sentence:"Touch your feet."},
+    {en:"teeth",cn:"牙齿",emoji:"🦷",sentence:"Brush your teeth."}
+  ]},
+  family:{name:"家庭",en:"Family",words:[
+    {en:"mom",cn:"妈妈",emoji:"👩",sentence:"This is my mom."},
+    {en:"dad",cn:"爸爸",emoji:"👨",sentence:"This is my dad."},
+    {en:"grandma",cn:"奶奶/外婆",emoji:"👵",sentence:"This is my grandma."},
+    {en:"grandpa",cn:"爷爷/外公",emoji:"👴",sentence:"This is my grandpa."},
+    {en:"sister",cn:"姐姐/妹妹",emoji:"👧",sentence:"This is my sister."},
+    {en:"brother",cn:"哥哥/弟弟",emoji:"👦",sentence:"This is my brother."},
+    {en:"family",cn:"一家人",emoji:"👨‍👩‍👧‍👦",sentence:"I love my family."}
+  ]},
+  rooms:{name:"房间",en:"Rooms",words:[
+    {en:"living room",cn:"客厅",emoji:"🛋️",sentence:"I watch TV in the living room."},
+    {en:"bedroom",cn:"卧室",emoji:"🛏️",sentence:"I sleep in the bedroom."},
+    {en:"kitchen",cn:"厨房",emoji:"🍳",sentence:"I cook in the kitchen."},
+    {en:"bathroom",cn:"浴室",emoji:"🛁",sentence:"I take a bath in the bathroom."},
+    {en:"study",cn:"书房",emoji:"📚",sentence:"I read books in the study."},
+    {en:"dining room",cn:"餐厅",emoji:"🍽️",sentence:"I eat dinner in the dining room."},
+    {en:"balcony",cn:"阳台",emoji:"🌿",sentence:"I play on the balcony."},
+    {en:"garden",cn:"花园",emoji:"🌷",sentence:"I see flowers in the garden."}
+  ]},
+  things:{name:"家居",en:"Things",words:[
+    {en:"bed",cn:"床",emoji:"🛏️",sentence:"I see a bed."},
+    {en:"sofa",cn:"沙发",emoji:"🛋️",sentence:"I see a sofa."},
+    {en:"lamp",cn:"台灯",emoji:"💡",sentence:"I see a lamp."},
+    {en:"clock",cn:"时钟",emoji:"🕰️",sentence:"I see a clock."},
+    {en:"mirror",cn:"镜子",emoji:"🪞",sentence:"I see a mirror."},
+    {en:"TV",cn:"电视",emoji:"📺",sentence:"I see a TV."},
+    {en:"door",cn:"门",emoji:"🚪",sentence:"I see a door."},
+    {en:"window",cn:"窗户",emoji:"🪟",sentence:"I see a window."}
+  ]},
+  actions:{name:"动作",en:"Actions",words:[
+    {en:"run",cn:"跑",emoji:"🏃",sentence:"I can run."},
+    {en:"jump",cn:"跳",emoji:"🤸",sentence:"I can jump."},
+    {en:"sing",cn:"唱歌",emoji:"🎤",sentence:"I can sing."},
+    {en:"dance",cn:"跳舞",emoji:"💃",sentence:"I can dance."},
+    {en:"swim",cn:"游泳",emoji:"🏊",sentence:"I can swim."},
+    {en:"read",cn:"阅读",emoji:"📖",sentence:"I can read."},
+    {en:"draw",cn:"画画",emoji:"🎨",sentence:"I can draw."},
+    {en:"cook",cn:"做饭",emoji:"🍳",sentence:"I can cook."}
+  ]},
+  routine:{name:"作息",en:"My Day",words:[
+    {en:"get up",cn:"起床",emoji:"⏰",sentence:"I get up at seven."},
+    {en:"eat breakfast",cn:"吃早饭",emoji:"🥣",sentence:"I eat breakfast at eight."},
+    {en:"go to school",cn:"去上学",emoji:"🎒",sentence:"I go to school at nine."},
+    {en:"eat lunch",cn:"吃午饭",emoji:"🍱",sentence:"I eat lunch at twelve."},
+    {en:"play outside",cn:"出去玩",emoji:"🛝",sentence:"I play outside at three."},
+    {en:"do homework",cn:"做功课",emoji:"✏️",sentence:"I do homework at five."},
+    {en:"eat dinner",cn:"吃晚饭",emoji:"🍽️",sentence:"I eat dinner at six."},
+    {en:"go to bed",cn:"睡觉",emoji:"😴",sentence:"I go to bed at nine."}
+  ]},
+  transport:{name:"交通",en:"Transport",words:[
+    {en:"car",cn:"汽车",emoji:"🚗",sentence:"I go by car."},
+    {en:"bus",cn:"公交车",emoji:"🚌",sentence:"I go by bus."},
+    {en:"train",cn:"火车",emoji:"🚆",sentence:"I go by train."},
+    {en:"plane",cn:"飞机",emoji:"✈️",sentence:"I go by plane."},
+    {en:"bike",cn:"自行车",emoji:"🚲",sentence:"I go by bike."},
+    {en:"ship",cn:"轮船",emoji:"🚢",sentence:"I go by ship."},
+    {en:"taxi",cn:"出租车",emoji:"🚕",sentence:"I go by taxi."},
+    {en:"subway",cn:"地铁",emoji:"🚇",sentence:"I go by subway."}
+  ]},
+  weather:{name:"天气",en:"Weather",words:[
+    {en:"sunny",cn:"晴天",emoji:"☀️",sentence:"It is sunny today."},
+    {en:"rainy",cn:"下雨",emoji:"🌧️",sentence:"It is rainy today."},
+    {en:"windy",cn:"刮风",emoji:"💨",sentence:"It is windy today."},
+    {en:"snowy",cn:"下雪",emoji:"❄️",sentence:"It is snowy today."},
+    {en:"cloudy",cn:"多云",emoji:"☁️",sentence:"It is cloudy today."},
+    {en:"stormy",cn:"暴风雨",emoji:"⛈️",sentence:"It is stormy today."}
   ]}
 };
 
@@ -562,6 +680,7 @@ function renderCard(){
   const w = currentWord(), t = THEMES[C.theme];
   $("#card-art").innerHTML = artHTML(w);
   $("#word-en").textContent = w.en;
+  $("#word-en").style.fontSize = w.en.length > 11 ? "30px" : (w.en.length > 8 ? "36px" : "46px");
   $("#word-cn").textContent = w.cn;
   $("#word-sentence").textContent = (w.sentence && !w.subEn) ? w.sentence : "";
   const fw = $("#fc-festival");
