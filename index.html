@@ -124,22 +124,12 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .entry.order{background:var(--purple);color:#fff;}
 .home-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:8px;}
 
-/* ============ 翻牌配对 / 排一排 ============ */
+/* ============ 看词选图 / 排一排 ============ */
 .play-tip{font-size:14px;font-weight:700;opacity:.6;text-align:center;margin:0 0 16px;}
-.match-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
-.match-card{aspect-ratio:3/3.4;perspective:600px;background:none;padding:0;}
-.mc-inner{position:relative;display:block;width:100%;height:100%;transition:transform .35s;transform-style:preserve-3d;}
-.match-card.open .mc-inner,.match-card.matched .mc-inner{transform:rotateY(180deg);}
-.mc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
-  border-radius:20px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);}
-.mc-back{background:var(--yellow);font-size:32px;}
-.match-card:active .mc-back{transform:scale(.95);}
-.mc-front{background:var(--card);transform:rotateY(180deg);flex-direction:column;gap:6px;
-  padding:6px;text-align:center;}
-.mc-front .art-emoji{font-size:42px;line-height:1;}
-.mc-front .swatch{width:44px;height:44px;}
-.mc-front .mc-word{font-family:var(--font-en);font-size:15px;font-weight:800;line-height:1.25;word-break:break-word;}
-.match-card.matched .mc-front{background:var(--green-soft);opacity:.55;box-shadow:none;}
+.read-card{padding:26px 20px 22px;text-align:center;margin-bottom:16px;}
+.read-word{display:block;font-family:var(--font-en);font-size:44px;font-weight:800;letter-spacing:1px;}
+.read-card .read-listen{width:56px;height:56px;font-size:24px;margin-top:14px;box-shadow:var(--shadow-sm);}
+.read-card .read-listen::after{display:none;}
 #order-slots{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
 .slot{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;
   box-shadow:var(--shadow-sm);padding:12px 14px;min-height:66px;border:2px solid transparent;}
@@ -345,10 +335,10 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <span class="e-arrow">›</span>
     </button>
     <button class="entry match" id="entry-match">
-      <span class="e-icon">🃏</span>
+      <span class="e-icon">🔤</span>
       <span>
-        <span class="e-title">翻牌配对</span>
-        <p class="e-desc">图词翻翻配，考考小记性</p>
+        <span class="e-title">看词选图</span>
+        <p class="e-desc">单词一个个出，找到对应的图</p>
       </span>
       <span class="e-arrow">›</span>
     </button>
@@ -457,11 +447,11 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
     </div>
   </section>
 
-  <!-- ============ 翻牌配对 ============ -->
+  <!-- ============ 看词选图 ============ -->
   <section id="view-match" class="view">
     <div class="topbar">
       <button class="btn-back" data-go="home" aria-label="返回首页">‹</button>
-      <h2>翻牌配对</h2>
+      <h2>看词选图</h2>
       <span class="star-count">⭐<span id="match-done">0</span></span>
     </div>
     <div id="match-play">
@@ -482,15 +472,24 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
         <button class="theme-tab" data-gtheme="transport">🚌 交通</button>
         <button class="theme-tab" data-gtheme="weather">☀️ 天气</button>
       </div>
-      <p class="play-tip" id="match-hint">翻开两张牌，图片和单词配上对就收走～</p>
-      <div class="match-grid" id="match-grid"></div>
+      <div class="game-meta">
+        <span id="read-round">第 1 / 5 题</span>
+        <span>答对得 ⭐</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="read-progress"></div></div>
+      <div class="sticker read-card">
+        <span class="read-word" id="read-word">cat</span>
+        <button class="listen-btn read-listen" id="read-listen" aria-label="再听一遍">🔊</button>
+      </div>
+      <p class="game-hint" id="read-hint"></p>
+      <div class="options" id="read-options"></div>
     </div>
     <div id="match-result" class="sticker result" style="display:none">
       <span class="r-emoji">🎉</span>
-      <h3>配对成功！</h3>
-      <p class="r-en">Great Memory!</p>
-      <div class="r-stars">⭐ <span id="m-star-num">6</span> 对</div>
-      <p class="r-desc">图片和单词都配上对啦，你的小记性真棒！</p>
+      <h3 id="m-title">看词选图完成！</h3>
+      <p class="r-en">Good Reader!</p>
+      <div class="r-stars">⭐ <span id="m-star-num">5</span> / 5</div>
+      <p class="r-desc">单词和图都认准啦，继续加油！</p>
       <button class="big-btn dark" id="match-replay">🔁 再玩一次</button>
       <button class="big-btn plain" data-go="home">🏠 回首页</button>
     </div>
@@ -965,77 +964,95 @@ $("#entry-game").addEventListener("click", ()=>{ audio(); sTap(); go("game"); st
 $("#entry-match").addEventListener("click", ()=>{ audio(); sTap(); go("match"); startMatch(); });
 $("#entry-order").addEventListener("click", ()=>{ audio(); sTap(); go("order"); startOrder(); });
 
-/* ============ 翻牌配对 ============ */
-const M = { theme:"animals", pairs:6, deck:[], first:null, lock:false, done:0 };
+/* ============ 看词选图（单词逐题出现，选对应图） ============ */
+const M = { theme:"animals", total:5, idx:0, stars:0, queue:[], options:[], current:null, locked:false };
 
 function startMatch(){
-  M.done = 0; M.first = null; M.lock = false;
-  M.pairs = Math.min(6, THEMES[M.theme].words.length);
-  const words = shuffle(THEMES[M.theme].words).slice(0, M.pairs);
-  M.deck = shuffle(words.flatMap(w=>[
-    {key:w.en, kind:"pic", w:w},
-    {key:w.en, kind:"word", w:w}
-  ]));
+  M.idx = 0; M.stars = 0; M.locked = false;
+  const base = THEMES[M.theme].words;
+  M.total = Math.min(5, base.length);
+  M.queue = shuffle(base).slice(0, M.total);
   $("#match-done").textContent = "0";
   $("#match-result").style.display = "none";
   $("#match-play").style.display = "block";
-  $("#match-hint").textContent = "翻开两张牌，图片和单词配上对就收走～";
   document.querySelectorAll("#match-theme-tabs .theme-tab").forEach(b=>{
     b.classList.toggle("on", b.dataset.gtheme === M.theme);
   });
-  const grid = $("#match-grid");
-  grid.innerHTML = "";
-  M.deck.forEach((c,i)=>{
-    const b = document.createElement("button");
-    b.className = "match-card";
-    b.setAttribute("aria-label", "卡片 "+(i+1));
-    b.innerHTML = '<span class="mc-inner">'
-      + '<span class="mc-face mc-back">⭐</span>'
-      + '<span class="mc-face mc-front">'
-      + (c.kind === "pic" ? artHTML(c.w) : '<span class="mc-word">'+c.w.en+'</span>')
-      + '</span></span>';
-    b.addEventListener("click", ()=>flipMatch(i, b));
-    grid.appendChild(b);
-  });
+  renderRead();
 }
-function flipMatch(i, el){
-  if(M.lock || M.done >= M.pairs) return;
-  const c = M.deck[i];
-  if(el.classList.contains("open") || el.classList.contains("matched")) return;
-  sTap();
-  el.classList.add("open");
-  speak(c.w.en);
-  if(M.first === null){ M.first = i; return; }
-  const firstEl = document.querySelectorAll("#match-grid .match-card")[M.first];
-  const firstCard = M.deck[M.first];
-  M.lock = true;
-  if(firstCard.key === c.key){
-    el.classList.add("matched");
-    firstEl.classList.add("matched");
-    M.done++;
-    $("#match-done").textContent = M.done;
+function renderRead(){
+  M.locked = false;
+  M.current = M.queue[M.idx];
+  const others = shuffle(THEMES[M.theme].words.filter(w=>w.en !== M.current.en)).slice(0,3);
+  M.options = shuffle([M.current].concat(others));
+  $("#read-round").textContent = "第 "+(M.idx+1)+" / "+M.total+" 题";
+  $("#read-progress").style.width = (M.idx/M.total*100)+"%";
+  const w = M.current;
+  const rw = $("#read-word");
+  rw.textContent = w.en;
+  rw.style.fontSize = w.en.length > 11 ? "28px" : (w.en.length > 8 ? "34px" : "44px");
+  const hint = $("#read-hint");
+  hint.textContent = "看一看单词，点一点对应的图";
+  hint.className = "game-hint";
+  const box = $("#read-options");
+  box.innerHTML = "";
+  M.options.forEach((o,i)=>{
+    const b = document.createElement("button");
+    b.className = "option";
+    b.innerHTML = artHTML(o);
+    b.setAttribute("aria-label", "图片选项 "+(i+1));
+    b.addEventListener("click", ev=>pickRead(i, b, ev));
+    box.appendChild(b);
+  });
+  setTimeout(()=>{ if(!M.locked) speak(w.en); }, 400);
+}
+function pickRead(i, el, ev){
+  if(M.locked || el.classList.contains("wrong")) return;
+  const o = M.options[i];
+  if(o.en === M.current.en){
+    M.locked = true;
+    M.stars++;
+    $("#match-done").textContent = M.stars;
+    el.classList.add("correct");
+    const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
     sCorrect();
-    burstStars(window.innerWidth/2, window.innerHeight*0.45, 10);
-    setTimeout(()=>speak(phrase(c.w)), 200);
-    M.first = null; M.lock = false;
-    if(M.done >= M.pairs){
-      setTimeout(()=>{
-        $("#match-play").style.display = "none";
-        $("#match-result").style.display = "block";
-        $("#m-star-num").textContent = M.pairs;
-        sWin(); burstStars(window.innerWidth/2, window.innerHeight*0.3, 20);
-      }, 900);
-    }
+    showToast(praise);
+    const x = ev && ev.clientX ? ev.clientX : window.innerWidth/2;
+    const y = ev && ev.clientY ? ev.clientY : window.innerHeight/2;
+    burstStars(x, y, 14);
+    const hint = $("#read-hint");
+    hint.textContent = "答对啦！这是 "+M.current.en+"（"+M.current.cn+"）";
+    hint.className = "game-hint good";
+    let advanced = false;
+    const advance = ()=>{
+      if(advanced) return;
+      advanced = true;
+      if(!$("#view-match").classList.contains("active")) return;
+      M.idx++;
+      if(M.idx >= M.total) finishRead(); else renderRead();
+    };
+    setTimeout(()=>speak(praise + " " + phrase(M.current), null, ()=>setTimeout(advance, 350)), 250);
+    setTimeout(advance, 5000);
   }else{
     sWrong();
-    $("#match-hint").textContent = "不是一对哦，记住它们的位置～";
-    setTimeout(()=>{
-      el.classList.remove("open");
-      firstEl.classList.remove("open");
-      M.first = null; M.lock = false;
-    }, 900);
+    el.classList.add("wrong","shake");
+    setTimeout(()=>el.classList.remove("shake"), 450);
+    const hint = $("#read-hint");
+    hint.textContent = "再看看单词，是哪张图呢？";
+    hint.className = "game-hint bad";
   }
 }
+function finishRead(){
+  $("#read-progress").style.width = "100%";
+  $("#match-play").style.display = "none";
+  $("#match-result").style.display = "block";
+  $("#m-title").textContent = M.stars === M.total ? "全部答对，小书虫真棒！" : "完成啦，继续加油！";
+  document.querySelector("#match-result .r-stars").innerHTML = '⭐ <span id="m-star-num">'+M.stars+'</span> / '+M.total;
+  sWin();
+  speak(M.stars === M.total ? "Perfect!" : "Good job!");
+  burstStars(window.innerWidth/2, window.innerHeight*0.3, 20);
+}
+$("#read-listen").addEventListener("click", ()=>{ sTap(); if(M.current) speak(M.current.en); });
 document.querySelectorAll("#match-theme-tabs .theme-tab").forEach(b=>{
   b.addEventListener("click", ()=>{
     if(M.theme === b.dataset.gtheme) return;
