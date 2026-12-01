@@ -217,6 +217,13 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .theme-tab.on[data-theme="zhengdu"]{background:var(--purple);}
 .theme-tab.on[data-gtheme="make10"]{background:var(--orange);}
 .theme-tab.on[data-gtheme="math20"]{background:var(--green);}
+.theme-tab.on[data-gtheme="spell"]{background:var(--purple);}
+.entry.spell{background:var(--blue);color:#fff;}
+.spell-part{font-family:var(--font-en);font-size:44px;font-weight:800;padding:6px 16px;border-radius:16px;transition:transform .15s;}
+.spell-part:active{transform:scale(.9);}
+.spell-s{color:var(--blue);background:var(--blue-soft);}
+.spell-y{color:var(--red);background:var(--red-soft);}
+.spell-plus{font-size:38px;font-weight:800;margin:0 12px;}
 .math-card{padding:24px 18px;text-align:center;margin-bottom:20px;}
 .math-expr{font-family:var(--font-en);font-size:44px;font-weight:800;letter-spacing:2px;}
 .ten-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px auto 0;max-width:250px;}
@@ -377,6 +384,14 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
+    <button class="entry spell" id="entry-spell">
+      <span class="e-icon">🧩</span>
+      <span>
+        <span class="e-title">拼读拼一拼</span>
+        <p class="e-desc">声母 + 韵母，拼出音节</p>
+      </span>
+      <span class="e-arrow">›</span>
+    </button>
     <p class="home-sec">数学 · 数感启蒙</p>
     <button class="entry math" id="entry-math">
       <span class="e-icon">🔟</span>
@@ -463,6 +478,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
         <button class="theme-tab" data-gtheme="weather">☀️ 天气</button>
         <button class="theme-tab" data-gtheme="make10">🔟 凑十</button>
         <button class="theme-tab" data-gtheme="math20">➕ 算术</button>
+        <button class="theme-tab" data-gtheme="spell">🧩 拼读</button>
       </div>
       <div class="game-meta">
         <span id="round-label">第 1 / 8 关</span>
@@ -987,11 +1003,44 @@ function numOptions(ans){
   return shuffle(Array.from(set));
 }
 
+/* ============ 拼音拼读（声母 + 韵母 → 音节） ============ */
+const SPELL = [
+  {s:"b",y:"a",jie:"ba",zi:"爸"},{s:"b",y:"o",jie:"bo",zi:"波"},{s:"b",y:"i",jie:"bi",zi:"笔"},
+  {s:"p",y:"a",jie:"pa",zi:"怕"},{s:"p",y:"o",jie:"po",zi:"婆"},
+  {s:"m",y:"a",jie:"ma",zi:"妈"},{s:"m",y:"i",jie:"mi",zi:"米"},
+  {s:"f",y:"a",jie:"fa",zi:"发"},
+  {s:"d",y:"a",jie:"da",zi:"大"},{s:"d",y:"i",jie:"di",zi:"弟"},
+  {s:"t",y:"a",jie:"ta",zi:"他"},{s:"t",y:"u",jie:"tu",zi:"兔"},
+  {s:"n",y:"i",jie:"ni",zi:"你"},
+  {s:"l",y:"a",jie:"la",zi:"拉"},{s:"l",y:"u",jie:"lu",zi:"路"},
+  {s:"g",y:"e",jie:"ge",zi:"哥"},{s:"k",y:"a",jie:"ka",zi:"卡"},{s:"h",y:"a",jie:"ha",zi:"哈"},
+  {s:"j",y:"i",jie:"ji",zi:"鸡"},{s:"q",y:"i",jie:"qi",zi:"七"},{s:"x",y:"i",jie:"xi",zi:"西"}
+];
+function genSpellQuestion(){
+  const q = shuffle(SPELL)[0];
+  const sPy = THEMES.shengmu.words.find(w=>w.en===q.s).py;
+  const yPy = THEMES.yunmu.words.find(w=>w.en===q.y).py;
+  return { spell:true, s:q.s, y:q.y, jie:q.jie, zi:q.zi, answer:q.jie,
+    sPy:sPy, yPy:yPy, en:q.jie, cn:"",
+    speakText:sPy+"，"+yPy+"，"+q.zi,
+    answerText:sPy+"，"+yPy+"，"+q.zi };
+}
+function spellOptions(q){
+  const opts = new Set([q.jie]);
+  const sameS = shuffle(SPELL.filter(x=>x.s===q.s && x.jie!==q.jie));
+  const sameY = shuffle(SPELL.filter(x=>x.y===q.y && x.jie!==q.jie));
+  if(sameS.length) opts.add(sameS[0].jie);
+  if(sameY.length) opts.add(sameY[0].jie);
+  let guard = 0;
+  while(opts.size < 4 && guard++ < 60) opts.add(shuffle(SPELL)[0].jie);
+  return shuffle(Array.from(opts));
+}
+
 function startGame(){
   G.idx = 0; G.stars = 0; G.locked = false;
-  if(isMathTheme(G.theme)){
+  if(isMathTheme(G.theme) || G.theme === "spell"){
     G.queue = [];
-    for(let i=0;i<G.total;i++) G.queue.push(genMathQuestion(G.theme));
+    for(let i=0;i<G.total;i++) G.queue.push(G.theme === "spell" ? genSpellQuestion() : genMathQuestion(G.theme));
   }else{
     const base = THEMES[G.theme].words;
     let q = [];
@@ -1010,12 +1059,14 @@ function renderRound(){
   G.locked = false;
   G.current = G.queue[G.idx];
   const isMath = !!G.current.math;
+  const isSpell = !!G.current.spell;
   $("#round-label").textContent = "第 "+(G.idx+1)+" / "+G.total+" 关";
   $("#progress-fill").style.width = (G.idx/G.total*100)+"%";
   const hint = $("#game-hint");
   hint.textContent = ""; hint.className = "game-hint";
-  $("#math-card").style.display = isMath ? "block" : "none";
-  $("#listen-label").textContent = isMath ? "点喇叭听题，选正确答案" : "听一听，是哪个？点喇叭可重听";
+  $("#math-card").style.display = (isMath || isSpell) ? "block" : "none";
+  $("#listen-label").textContent = isSpell ? "点喇叭听拼读，选拼出的音节"
+    : (isMath ? "点喇叭听题，选正确答案" : "听一听，是哪个？点喇叭可重听");
   if(isMath){
     $("#math-expr").textContent = G.current.text;
     const tg = $("#ten-grid");
@@ -1031,6 +1082,16 @@ function renderRound(){
       tg.style.display = "none"; tg.innerHTML = "";
     }
   }
+  if(isSpell){
+    $("#math-expr").innerHTML =
+      '<button class="spell-part spell-s" id="spell-s" aria-label="点读声母">'+G.current.s+'</button>'
+      + '<span class="spell-plus">+</span>'
+      + '<button class="spell-part spell-y" id="spell-y" aria-label="点读韵母">'+G.current.y+'</button>';
+    $("#spell-s").addEventListener("click", ()=>speak(G.current.sPy, null, null, "zh-CN"));
+    $("#spell-y").addEventListener("click", ()=>speak(G.current.yPy, null, null, "zh-CN"));
+    $("#ten-grid").style.display = "none";
+    $("#ten-grid").innerHTML = "";
+  }
   const box = $("#options");
   box.innerHTML = "";
   if(isMath){
@@ -1040,6 +1101,16 @@ function renderRound(){
       b.className = "option";
       b.innerHTML = '<span class="opt-num">'+n+'</span>';
       b.setAttribute("aria-label", "数字 "+n);
+      b.addEventListener("click", ev=>pick(i, b, ev));
+      box.appendChild(b);
+    });
+  }else if(isSpell){
+    G.options = spellOptions(G.current);
+    G.options.forEach((j,i)=>{
+      const b = document.createElement("button");
+      b.className = "option";
+      b.innerHTML = '<span class="opt-num">'+j+'</span>';
+      b.setAttribute("aria-label", "音节 "+j);
       b.addEventListener("click", ev=>pick(i, b, ev));
       box.appendChild(b);
     });
@@ -1057,7 +1128,7 @@ function renderRound(){
   }
   setTimeout(()=>{
     if(G.locked) return;
-    if(isMath) speak(G.current.speakText, null, null, "zh-CN");
+    if(isMath || isSpell) speak(G.current.speakText, null, null, "zh-CN");
     else speak(phrase(G.current));
   }, 450);
 }
@@ -1065,8 +1136,9 @@ function pick(i, el, ev){
   if(G.locked) return;
   if(el.classList.contains("wrong")) return;
   const isMath = !!G.current.math;
+  const isSpell = !!G.current.spell;
   const o = G.options[i];
-  const correct = isMath ? (o === G.current.answer) : (o.en === G.current.en);
+  const correct = (isMath || isSpell) ? (o === G.current.answer) : (o.en === G.current.en);
   if(correct){
     G.locked = true;
     G.stars++;
@@ -1074,14 +1146,16 @@ function pick(i, el, ev){
     el.classList.add("correct");
     const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
     sCorrect();
-    showToast(isMath ? "真棒！" : praise);
+    showToast((isMath || isSpell) ? "真棒！" : praise);
     const x = ev && ev.clientX ? ev.clientX : window.innerWidth/2;
     const y = ev && ev.clientY ? ev.clientY : window.innerHeight/2;
     burstStars(x, y, 14);
     const hint = $("#game-hint");
-    hint.textContent = isMath
-      ? "答对啦！"+G.current.text.replace("?", G.current.answer)
-      : "答对啦！是 "+G.current.en+"（"+G.current.cn+"）";
+    hint.textContent = isSpell
+      ? "答对啦！"+G.current.s+" + "+G.current.y+" = "+G.current.jie+"（"+G.current.zi+"）"
+      : (isMath
+        ? "答对啦！"+G.current.text.replace("?", G.current.answer)
+        : "答对啦！是 "+G.current.en+"（"+G.current.cn+"）");
     hint.className = "game-hint good";
     let advanced = false;
     const advance = ()=>{
@@ -1092,7 +1166,7 @@ function pick(i, el, ev){
       if(G.idx >= G.total) finishGame(); else renderRound();
     };
     /* 人声鼓励 + 答案，说完稍停再进下一题；5 秒兜底 */
-    if(isMath){
+    if(isMath || isSpell){
       setTimeout(()=>speak("答对啦！"+G.current.answerText, null, ()=>setTimeout(advance, 350), "zh-CN"), 250);
     }else{
       setTimeout(()=>speak(praise + " " + phrase(G.current), null, ()=>setTimeout(advance, 350)), 250);
@@ -1113,9 +1187,9 @@ function finishGame(){
   $("#game-result").style.display = "block";
   $("#r-star-num").textContent = G.stars;
   let emoji, title, en, desc;
-  const mathMode = isMathTheme(G.theme);
+  const mathMode = isMathTheme(G.theme) || G.theme === "spell";
   if(mathMode){
-    if(G.stars === G.total){ emoji="🏆"; title="太棒了，计算小达人！"; en="Perfect!"; desc="8 关全部答对，数感越来越棒啦！"; }
+    if(G.stars === G.total){ emoji="🏆"; title=G.theme === "spell" ? "太棒了，拼读小能手！" : "太棒了，计算小达人！"; en="Perfect!"; desc=G.theme === "spell" ? "8 组音节全拼对，拼音越来越熟啦！" : "8 关全部答对，数感越来越棒啦！"; }
     else if(G.stars >= 6){ emoji="🌟"; title="闯关成功，真厉害！"; en="Great Job!"; desc="很接近满分啦，再练一次就更熟！"; }
     else{ emoji="💪"; title="完成闯关，不错哦！"; en="Keep Going!"; desc="再玩一次，熟能生巧！"; }
   }
@@ -1134,7 +1208,7 @@ function finishGame(){
 $("#listen-btn").addEventListener("click", ()=>{
   sTap();
   if(!G.current) return;
-  if(G.current.math) speak(G.current.speakText, null, null, "zh-CN");
+  if(G.current.math || G.current.spell) speak(G.current.speakText, null, null, "zh-CN");
   else speak(phrase(G.current));
 });
 $("#replay-btn").addEventListener("click", ()=>{ sTap(); startGame(); });
@@ -1148,11 +1222,12 @@ document.querySelectorAll("#game-theme-tabs .theme-tab").forEach(b=>{
 
 /* ============ 入口 ============ */
 $("#entry-cards").addEventListener("click", ()=>{ audio(); sTap(); if(THEMES[C.theme].lang){ C.theme = "animals"; C.idx = 0; } go("cards"); });
-$("#entry-game").addEventListener("click", ()=>{ audio(); sTap(); if(isMathTheme(G.theme)) G.theme = "animals"; go("game"); startGame(); });
+$("#entry-game").addEventListener("click", ()=>{ audio(); sTap(); if(isMathTheme(G.theme) || G.theme === "spell") G.theme = "animals"; go("game"); startGame(); });
 $("#entry-match").addEventListener("click", ()=>{ audio(); sTap(); go("match"); startMatch(); });
 $("#entry-order").addEventListener("click", ()=>{ audio(); sTap(); go("order"); startOrder(); });
 $("#entry-pinyin").addEventListener("click", ()=>{ audio(); sTap(); C.theme = "shengmu"; C.idx = 0; go("cards"); });
 $("#entry-math").addEventListener("click", ()=>{ audio(); sTap(); G.theme = "make10"; go("game"); startGame(); });
+$("#entry-spell").addEventListener("click", ()=>{ audio(); sTap(); G.theme = "spell"; go("game"); startGame(); });
 
 /* ============ 看词选图（单词逐题出现，选对应图） ============ */
 const M = { theme:"animals", total:5, idx:0, stars:0, queue:[], options:[], current:null, locked:false };
