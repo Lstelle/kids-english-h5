@@ -123,8 +123,8 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .home-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:8px;}
 
 /* ============ 点读卡 ============ */
-.theme-tabs{display:flex;gap:10px;margin-bottom:20px;}
-.theme-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+.theme-tabs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;}
+.theme-tab{flex:1 1 28%;display:flex;align-items:center;justify-content:center;gap:6px;
   background:var(--card);border:var(--border);border-radius:18px;box-shadow:var(--shadow-sm);
   padding:11px 0;font-size:15px;font-weight:800;transition:transform .15s,background .2s;}
 .theme-tab:active{transform:scale(.93);}
@@ -133,6 +133,8 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .theme-tab.on[data-theme="fruits"],.theme-tab.on[data-gtheme="fruits"]{background:var(--red);}
 .theme-tab.on[data-theme="colors"],.theme-tab.on[data-gtheme="colors"]{background:var(--purple);}
 .theme-tab.on[data-theme="months"],.theme-tab.on[data-gtheme="months"]{background:var(--blue);}
+.theme-tab.on[data-theme="weekdays"],.theme-tab.on[data-gtheme="weekdays"]{background:var(--green);}
+.theme-tab.on[data-theme="seasons"],.theme-tab.on[data-gtheme="seasons"]{background:var(--pink);}
 .game-tabs{margin-bottom:14px;}
 .game-tabs .theme-tab{padding:8px 0;font-size:14px;}
 .swipe-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:20px;}
@@ -191,10 +193,12 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .game-hint.bad{color:var(--red);opacity:1;}
 .options{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
 .option{position:relative;background:var(--card);border:var(--border);border-radius:28px;
-  box-shadow:var(--shadow-sm);aspect-ratio:1/1.02;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-sm);aspect-ratio:1/1.02;display:flex;flex-direction:column;gap:10px;
+  align-items:center;justify-content:center;padding:14px 8px;
   transition:transform .15s,background .2s,box-shadow .2s;}
 .option:active{transform:scale(.95);}
-.option .art-emoji{font-size:76px;line-height:1;}
+.option .art-emoji{font-size:64px;line-height:1;}
+.option .opt-en{font-family:var(--font-en);font-size:17px;font-weight:800;letter-spacing:.3px;}
 .option .swatch{width:76px;height:76px;}
 .option.correct{background:var(--green-soft);box-shadow:0 0 0 3px var(--green),var(--shadow-sm);}
 .option.correct::after{content:"✓";position:absolute;top:-10px;right:-8px;width:36px;height:36px;
@@ -279,7 +283,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <span class="e-icon">🎴</span>
       <span>
         <span class="e-title">图词点读卡</span>
-        <p class="e-desc">36 张图词卡 · 点图就发音</p>
+        <p class="e-desc">6 大主题 · 47 张图词卡</p>
       </span>
       <span class="e-arrow">›</span>
     </button>
@@ -306,6 +310,8 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <button class="theme-tab" data-theme="fruits">🍎 水果</button>
       <button class="theme-tab" data-theme="colors">🎨 颜色</button>
       <button class="theme-tab" data-theme="months">🗓️ 月份</button>
+      <button class="theme-tab" data-theme="weekdays">📅 星期</button>
+      <button class="theme-tab" data-theme="seasons">🌸 季节</button>
     </div>
     <div class="sticker flashcard" id="flashcard">
       <span class="chip fc-tag" id="fc-tag">Animals</span>
@@ -341,6 +347,8 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
         <button class="theme-tab" data-gtheme="fruits">🍎 水果</button>
         <button class="theme-tab" data-gtheme="colors">🎨 颜色</button>
         <button class="theme-tab" data-gtheme="months">🗓️ 月份</button>
+        <button class="theme-tab" data-gtheme="weekdays">📅 星期</button>
+        <button class="theme-tab" data-gtheme="seasons">🌸 季节</button>
       </div>
       <div class="game-meta">
         <span id="round-label">第 1 / 8 关</span>
@@ -417,6 +425,21 @@ const THEMES = {
     {en:"October",cn:"十月",emoji:"🇨🇳",subEn:"National Day",subCn:"国庆节",sentence:"National Day is in October."},
     {en:"November",cn:"十一月",emoji:"🦃",subEn:"Thanksgiving",subCn:"感恩节",sentence:"Thanksgiving is in November."},
     {en:"December",cn:"十二月",emoji:"🎄",subEn:"Christmas",subCn:"圣诞节",sentence:"Christmas is in December."}
+  ]},
+  weekdays:{name:"星期",en:"Weekdays",words:[
+    {en:"Monday",cn:"星期一",emoji:"📖",sentence:"Today is Monday."},
+    {en:"Tuesday",cn:"星期二",emoji:"🎨",sentence:"Today is Tuesday."},
+    {en:"Wednesday",cn:"星期三",emoji:"⚽",sentence:"Today is Wednesday."},
+    {en:"Thursday",cn:"星期四",emoji:"🎹",sentence:"Today is Thursday."},
+    {en:"Friday",cn:"星期五",emoji:"🎒",sentence:"Today is Friday."},
+    {en:"Saturday",cn:"星期六",emoji:"🪁",sentence:"Today is Saturday."},
+    {en:"Sunday",cn:"星期日",emoji:"🛌",sentence:"Today is Sunday."}
+  ]},
+  seasons:{name:"季节",en:"Seasons",words:[
+    {en:"spring",cn:"春天",emoji:"🌸",sentence:"Spring is warm."},
+    {en:"summer",cn:"夏天",emoji:"🌞",sentence:"Summer is hot."},
+    {en:"autumn",cn:"秋天",emoji:"🍂",sentence:"Autumn is cool."},
+    {en:"winter",cn:"冬天",emoji:"⛄",sentence:"Winter is cold."}
   ]}
 };
 
@@ -433,15 +456,16 @@ function loadVoices(){
         || vs.find(v=>/^en/i.test(v.lang)) || null;
 }
 if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
-function speak(text, rate){
+function speak(text, rate, onend){
   try{
-    if(!("speechSynthesis" in window)) return;
+    if(!("speechSynthesis" in window)){ if(onend) onend(); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = "en-US"; u.rate = rate || 0.72; u.pitch = 1.05; u.volume = 1;
     if(voiceEn) u.voice = voiceEn;
+    if(onend) u.onend = ()=>{ try{ onend(); }catch(e){} };
     speechSynthesis.speak(u);
-  }catch(e){}
+  }catch(e){ if(onend) onend(); }
 }
 function hush(){ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} }
 
@@ -590,7 +614,10 @@ const G = { theme:"animals", idx:0, total:8, stars:0, queue:[], options:[], curr
 
 function startGame(){
   G.idx = 0; G.stars = 0; G.locked = false;
-  G.queue = shuffle(THEMES[G.theme].words).slice(0, G.total);
+  const base = THEMES[G.theme].words;
+  let q = [];
+  while(q.length < G.total) q = q.concat(shuffle(base));
+  G.queue = q.slice(0, G.total);
   $("#star-num").textContent = "0";
   document.querySelectorAll("#game-theme-tabs .theme-tab").forEach(b=>{
     b.classList.toggle("on", b.dataset.gtheme === G.theme);
@@ -613,12 +640,12 @@ function renderRound(){
   G.options.forEach((w,i)=>{
     const b = document.createElement("button");
     b.className = "option";
-    b.innerHTML = artHTML(w);
+    b.innerHTML = artHTML(w) + '<span class="opt-en">'+w.en+'</span>';
     b.setAttribute("aria-label", "选项 "+(i+1));
     b.addEventListener("click", ev=>pick(i, b, ev));
     box.appendChild(b);
   });
-  setTimeout(()=>speak(phrase(G.current)), 450);
+  setTimeout(()=>{ if(!G.locked) speak(phrase(G.current)); }, 450);
 }
 function pick(i, el, ev){
   if(G.locked) return;
@@ -629,19 +656,26 @@ function pick(i, el, ev){
     G.stars++;
     $("#star-num").textContent = G.stars;
     el.classList.add("correct");
+    const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
     sCorrect();
-    showToast(PRAISE[Math.floor(Math.random()*PRAISE.length)]);
+    showToast(praise);
     const x = ev && ev.clientX ? ev.clientX : window.innerWidth/2;
     const y = ev && ev.clientY ? ev.clientY : window.innerHeight/2;
     burstStars(x, y, 14);
     const hint = $("#game-hint");
     hint.textContent = "答对啦！是 "+G.current.en+"（"+G.current.cn+"）";
     hint.className = "game-hint good";
-    setTimeout(()=>speak(phrase(G.current)), 250);
-    setTimeout(()=>{
+    let advanced = false;
+    const advance = ()=>{
+      if(advanced) return;
+      advanced = true;
+      if(!$("#view-game").classList.contains("active")) return;
       G.idx++;
       if(G.idx >= G.total) finishGame(); else renderRound();
-    }, 1500);
+    };
+    /* 人声鼓励 + 答案短句，说完稍停再进下一题；5 秒兜底 */
+    setTimeout(()=>speak(praise + " " + phrase(G.current), 0.75, ()=>setTimeout(advance, 350)), 250);
+    setTimeout(advance, 5000);
   }else{
     sWrong();
     el.classList.add("wrong","shake");
