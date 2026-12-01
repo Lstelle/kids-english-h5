@@ -438,8 +438,8 @@ const THEMES = {
   seasons:{name:"季节",en:"Seasons",words:[
     {en:"spring",cn:"春天",emoji:"🌸",sentence:"Spring is warm."},
     {en:"summer",cn:"夏天",emoji:"🌞",sentence:"Summer is hot."},
-    {en:"autumn",cn:"秋天",emoji:"🍂",sentence:"Autumn is cool."},
-    {en:"winter",cn:"冬天",emoji:"⛄",sentence:"Winter is cold."}
+    {en:"autumn",cn:"秋天",emoji:"🍂",sentence:"Leaves turn yellow in autumn."},
+    {en:"winter",cn:"冬天",emoji:"⛄",sentence:"It snows in winter."}
   ]}
 };
 
@@ -448,12 +448,21 @@ const shuffle = a => { const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=
 
 /* ============ 发音（iOS 自带英文语音） ============ */
 let voiceEn = null;
+function voiceScore(v){
+  let s = 0;
+  if(/premium/i.test(v.name)) s += 120;
+  if(/enhanced/i.test(v.name)) s += 100;
+  if(/siri/i.test(v.name)) s += 40;
+  if(/Ava|Zoe|Allison|Alex|Nicky|Joelle|Evan/i.test(v.name)) s += 20;
+  if(/Samantha/i.test(v.name)) s += 10;
+  if(/en[-_]US/i.test(v.lang)) s += 8;
+  return s;
+}
 function loadVoices(){
   if(!("speechSynthesis" in window)) return;
-  const vs = speechSynthesis.getVoices();
-  voiceEn = vs.find(v=>/^en[-_]US/i.test(v.lang) && /Samantha|Google US English/i.test(v.name))
-        || vs.find(v=>/^en[-_]US/i.test(v.lang))
-        || vs.find(v=>/^en/i.test(v.lang)) || null;
+  const vs = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  if(!vs.length) return;
+  voiceEn = vs.slice().sort((a,b)=>voiceScore(b)-voiceScore(a))[0];
 }
 if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function speak(text, rate, onend){
@@ -461,7 +470,7 @@ function speak(text, rate, onend){
     if(!("speechSynthesis" in window)){ if(onend) onend(); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "en-US"; u.rate = rate || 0.72; u.pitch = 1.05; u.volume = 1;
+    u.lang = "en-US"; u.rate = rate || 0.78; u.pitch = 1.05; u.volume = 1;
     if(voiceEn) u.voice = voiceEn;
     if(onend) u.onend = ()=>{ try{ onend(); }catch(e){} };
     speechSynthesis.speak(u);
