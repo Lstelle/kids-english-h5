@@ -179,6 +179,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .theme-tab.on[data-theme="family"],.theme-tab.on[data-gtheme="family"]{background:var(--pink);}
 .game-tabs{margin-bottom:10px;}
 .game-tabs .theme-tab{padding:7px 14px;font-size:14px;}
+#game-theme-tabs.math-mode .theme-tab{flex:1 1 0;padding-left:6px;padding-right:6px;}
 .swipe-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:20px;}
 .flashcard{position:relative;text-align:center;padding:30px 20px 24px;overflow:hidden;}
 .flashcard .fc-tag{position:absolute;top:16px;left:16px;font-size:11px;padding:5px 12px;box-shadow:none;background:var(--yellow-soft);}
@@ -1235,6 +1236,20 @@ function buildMethodViz(q){
   }
 }
 
+function refreshGameTabs(){
+  const math = isMathTheme(G.theme);
+  const spell = G.theme === "spell";
+  document.querySelectorAll("#game-theme-tabs .theme-tab").forEach(b=>{
+    const t = b.dataset.gtheme;
+    const show = math ? isMathTheme(t) : (spell ? t === "spell" : (!isMathTheme(t) && t !== "spell"));
+    b.style.display = show ? "" : "none";
+    b.classList.toggle("on", t === G.theme);
+  });
+  $("#game-theme-tabs").style.display = spell ? "none" : "flex";
+  $("#game-theme-tabs").classList.toggle("math-mode", math);
+  document.querySelector("#view-game .topbar h2").textContent =
+    math ? "数学小闯关" : (spell ? "拼读拼一拼" : "听音大闯关");
+}
 function startGame(){
   G.idx = 0; G.stars = 0; G.locked = false;
   if(isMathTheme(G.theme) || G.theme === "spell"){
@@ -1247,9 +1262,7 @@ function startGame(){
     G.queue = q.slice(0, G.total);
   }
   $("#star-num").textContent = "0";
-  document.querySelectorAll("#game-theme-tabs .theme-tab").forEach(b=>{
-    b.classList.toggle("on", b.dataset.gtheme === G.theme);
-  });
+  refreshGameTabs();
   $("#game-result").style.display = "none";
   $("#game-play").style.display = "block";
   renderRound();
