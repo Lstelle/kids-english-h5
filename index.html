@@ -218,6 +218,33 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .theme-tab.on[data-theme="yunmu"]{background:var(--red);}
 .theme-tab.on[data-theme="zhengdu"]{background:var(--purple);}
 .theme-tab.on[data-gtheme="make10"]{background:var(--orange);}
+.theme-tab.on[data-gtheme="add10"]{background:var(--blue);}
+.theme-tab.on[data-gtheme="sub10"]{background:var(--red);}
+.viz-frames{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:18px;}
+.ten-frame{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px;
+  background:var(--yellow-soft);border-radius:14px;width:140px;}
+.rest-dots{display:flex;flex-wrap:wrap;gap:6px;width:76px;align-content:center;justify-content:center;}
+.rest-dots .ten-cell{width:22px;height:22px;flex:none;}
+.ten-cell.green{background:var(--green);}
+.ten-cell.alt{background:var(--blue);}
+.ten-cell.cut{background:#E7E3DA;position:relative;}
+.ten-cell.cut::after{content:"×";position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;color:var(--red);font-weight:800;font-size:14px;}
+.viz-steps{font-size:13px;font-weight:700;margin-top:14px;min-height:18px;opacity:.75;}
+.viz-replay{margin-top:10px;font-size:12px;font-weight:700;color:var(--blue);
+  background:var(--blue-soft);border-radius:999px;padding:7px 16px;}
+.r-card{background:var(--yellow-soft);border-radius:14px;padding:10px 14px;font-size:13px;
+  font-weight:700;margin-bottom:18px;}
+.r-card:empty{display:none;}
+.entry.album{background:var(--yellow);color:var(--ink);}
+.album-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.album-card{position:relative;background:var(--card);border-radius:16px;box-shadow:var(--shadow-sm);
+  padding:14px 4px 12px;text-align:center;}
+.album-card .a-icon{font-size:30px;display:block;line-height:1.2;}
+.album-card .a-name{font-size:11px;font-weight:700;margin-top:6px;display:block;}
+.album-card.locked{opacity:.45;background:#EDEAE3;box-shadow:none;}
+.album-card .a-count{position:absolute;top:-6px;right:-4px;background:var(--orange);color:#fff;
+  font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;}
 .theme-tab.on[data-gtheme="math20"]{background:var(--green);}
 .theme-tab.on[data-gtheme="spell"]{background:var(--purple);}
 .entry.spell{background:var(--blue);color:#fff;}
@@ -377,6 +404,15 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
+    <p class="home-sec">数学 · 数感启蒙</p>
+    <button class="entry math" id="entry-math">
+      <span class="e-icon">🔟</span>
+      <span>
+        <span class="e-title">数学小闯关</span>
+        <p class="e-desc">凑十法 · 借十法 · 20 以内加减</p>
+      </span>
+      <span class="e-arrow">›</span>
+    </button>
     <p class="home-sec">拼音 · 幼小衔接</p>
     <button class="entry pinyin" id="entry-pinyin">
       <span class="e-icon">🔤</span>
@@ -394,12 +430,12 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
-    <p class="home-sec">数学 · 数感启蒙</p>
-    <button class="entry math" id="entry-math">
-      <span class="e-icon">🔟</span>
+    <p class="home-sec">我的收集</p>
+    <button class="entry album" id="entry-album">
+      <span class="e-icon">🎴</span>
       <span>
-        <span class="e-title">数学小闯关</span>
-        <p class="e-desc">凑十 + 20 以内加减，集星星</p>
+        <span class="e-title">我的集卡册</span>
+        <p class="e-desc">语数英闯关，集齐 21 张卡片</p>
       </span>
       <span class="e-arrow">›</span>
     </button>
@@ -479,8 +515,10 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
         <button class="theme-tab" data-gtheme="routine">⏰ 作息</button>
         <button class="theme-tab" data-gtheme="transport">🚌 交通</button>
         <button class="theme-tab" data-gtheme="weather">☀️ 天气</button>
-        <button class="theme-tab" data-gtheme="make10">🔟 凑十</button>
-        <button class="theme-tab" data-gtheme="math20">➕ 算术</button>
+        <button class="theme-tab" data-gtheme="make10">🔟 凑十歌</button>
+        <button class="theme-tab" data-gtheme="add10">➕ 凑十法</button>
+        <button class="theme-tab" data-gtheme="sub10">➖ 借十法</button>
+        <button class="theme-tab" data-gtheme="math20">🧮 算术</button>
         <button class="theme-tab" data-gtheme="spell">🧩 拼读</button>
       </div>
       <div class="game-meta">
@@ -491,6 +529,11 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <div class="sticker math-card" id="math-card" style="display:none">
         <span class="math-expr" id="math-expr"></span>
         <div class="ten-grid" id="ten-grid"></div>
+        <div class="method-viz" id="method-viz" style="display:none">
+          <div class="viz-frames" id="viz-frames"></div>
+          <p class="viz-steps" id="viz-steps"></p>
+          <button class="viz-replay" id="viz-replay">🔁 再看一遍</button>
+        </div>
       </div>
       <div class="listen-box">
         <button class="listen-btn" id="listen-btn" aria-label="再听一遍">🔊</button>
@@ -506,6 +549,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <p class="r-en" id="r-en">Great Job!</p>
       <div class="r-stars">⭐ <span id="r-star-num">8</span> / 8</div>
       <p class="r-desc" id="r-desc"></p>
+      <p class="r-card" id="r-card"></p>
       <button class="big-btn dark" id="replay-btn">🔁 再玩一次</button>
       <button class="big-btn plain" data-go="home">🏠 回首页</button>
     </div>
@@ -578,9 +622,21 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <p class="r-en">My Day!</p>
       <div class="r-stars">⭐ <span id="o-star-num">4</span> 步</div>
       <p class="r-desc">听一听，这是你安排的一天～</p>
+      <p class="r-card" id="o-r-card"></p>
       <button class="big-btn dark" id="order-replay">🔁 再玩一次</button>
       <button class="big-btn plain" data-go="home">🏠 回首页</button>
     </div>
+  </section>
+
+  <!-- ============ 我的集卡册 ============ -->
+  <section id="view-album" class="view">
+    <div class="topbar">
+      <button class="btn-back" data-go="home" aria-label="返回首页">‹</button>
+      <h2>我的集卡册</h2>
+      <span class="star-count">🎴<span id="album-total">0 / 21</span></span>
+    </div>
+    <p class="play-tip">每次闯关成功，就能集到一张卡片～</p>
+    <div id="album-groups"></div>
   </section>
 
 </main>
@@ -993,7 +1049,7 @@ const G = { theme:"animals", idx:0, total:8, stars:0, queue:[], options:[], curr
 /* ============ 数学题生成（凑十 / 20 以内加减） ============ */
 const CN_NUM = ["零","一","二","三","四","五","六","七","八","九","十"];
 function cnNum(n){ if(n<=10) return CN_NUM[n]; if(n<20) return "十"+CN_NUM[n-10]; return "二十"; }
-const isMathTheme = t => t === "make10" || t === "math20";
+const isMathTheme = t => ["make10","math20","add10","sub10"].indexOf(t) > -1;
 function genMathQuestion(theme){
   if(theme === "make10"){
     const a = 1 + Math.floor(Math.random()*9);
@@ -1002,6 +1058,26 @@ function genMathQuestion(theme){
       text:a+" + ? = 10", en:String(ans), cn:"",
       speakText:cnNum(a)+"加几等于十？",
       answerText:cnNum(a)+"加"+cnNum(ans)+"等于十" };
+  }
+  if(theme === "add10"){
+    const a = 6 + Math.floor(Math.random()*4);
+    const bMin = 11 - a;
+    const b = bMin + Math.floor(Math.random()*(9-bMin+1));
+    const need = 10 - a, rest = b - need, ans = a + b;
+    return { math:true, kind:"add10", a:a, b:b, need:need, rest:rest, answer:ans, dots:null,
+      text:a+" + "+b+" = ?", en:String(ans), cn:"",
+      speakText:cnNum(a)+"加"+cnNum(b)+"等于几？",
+      answerText:cnNum(a)+"加"+cnNum(b)+"等于"+cnNum(ans) };
+  }
+  if(theme === "sub10"){
+    const a = 11 + Math.floor(Math.random()*8);
+    const rest = a % 10;
+    const b = rest + 1 + Math.floor(Math.random()*(9-rest));
+    const ans = a - b;
+    return { math:true, kind:"sub10", a:a, b:b, rest:rest, answer:ans, dots:null,
+      text:a+" - "+b+" = ?", en:String(ans), cn:"",
+      speakText:cnNum(a)+"减"+cnNum(b)+"等于几？",
+      answerText:cnNum(a)+"减"+cnNum(b)+"等于"+cnNum(ans) };
   }
   const plus = Math.random() < 0.5;
   let a, b, ans;
@@ -1030,6 +1106,61 @@ function numOptions(ans){
   while(set.size < 4) set.add((ans + set.size) % 21);
   return shuffle(Array.from(set));
 }
+
+/* ============ 我的集卡册 ============ */
+const CARD_DEFS = [
+  {id:"animals",icon:"🦁",name:"动物",group:"英语"},{id:"fruits",icon:"🍎",name:"水果",group:"英语"},
+  {id:"colors",icon:"🎨",name:"颜色",group:"英语"},{id:"months",icon:"🗓️",name:"月份",group:"英语"},
+  {id:"weekdays",icon:"📅",name:"星期",group:"英语"},{id:"seasons",icon:"🌸",name:"季节",group:"英语"},
+  {id:"numbers",icon:"🔢",name:"数字",group:"英语"},{id:"body",icon:"👃",name:"身体",group:"英语"},
+  {id:"family",icon:"👨‍👩‍👧",name:"家庭",group:"英语"},{id:"rooms",icon:"🏠",name:"房间",group:"英语"},
+  {id:"things",icon:"🛋️",name:"家居",group:"英语"},{id:"actions",icon:"🏃",name:"动作",group:"英语"},
+  {id:"routine",icon:"⏰",name:"作息",group:"英语"},{id:"transport",icon:"🚌",name:"交通",group:"英语"},
+  {id:"weather",icon:"☀️",name:"天气",group:"英语"},{id:"order",icon:"🌈",name:"我的一天",group:"英语"},
+  {id:"make10",icon:"🔟",name:"凑十歌",group:"数学"},{id:"add10",icon:"➕",name:"凑十法",group:"数学"},
+  {id:"sub10",icon:"➖",name:"借十法",group:"数学"},{id:"math20",icon:"🧮",name:"算术",group:"数学"},
+  {id:"spell",icon:"🧩",name:"拼读",group:"拼音"}
+];
+function loadCards(){ try{ return JSON.parse(localStorage.getItem("kids-cards-v1")||"{}"); }catch(e){ return {}; } }
+function saveCards(c){ try{ localStorage.setItem("kids-cards-v1", JSON.stringify(c)); }catch(e){} }
+function awardCard(id){
+  const def = CARD_DEFS.find(d=>d.id===id);
+  if(!def) return null;
+  const cards = loadCards();
+  cards[id] = (cards[id]||0) + 1;
+  saveCards(cards);
+  return { def:def, count:cards[id], isNew:cards[id]===1 };
+}
+function cardAwardText(a){
+  if(!a) return "";
+  return a.isNew ? "🎴 获得新卡片「"+a.def.icon+" "+a.def.name+"」！"
+    : "🎴 又集到「"+a.def.icon+" "+a.def.name+"」卡（共 "+a.count+" 张）";
+}
+function renderAlbum(){
+  const cards = loadCards();
+  $("#album-total").textContent = Object.keys(cards).filter(k=>cards[k]>0).length + " / " + CARD_DEFS.length;
+  const box = $("#album-groups");
+  box.innerHTML = "";
+  ["英语","数学","拼音"].forEach(g=>{
+    const defs = CARD_DEFS.filter(d=>d.group===g);
+    const sec = document.createElement("div");
+    sec.innerHTML = '<p class="home-sec">'+g+'</p>';
+    const grid = document.createElement("div");
+    grid.className = "album-grid";
+    defs.forEach(d=>{
+      const n = cards[d.id]||0;
+      const c = document.createElement("div");
+      c.className = "album-card" + (n ? "" : " locked");
+      c.innerHTML = '<span class="a-icon">'+(n?d.icon:"❓")+'</span>'
+        + '<span class="a-name">'+d.name+'</span>'
+        + (n>1?'<span class="a-count">×'+n+'</span>':"");
+      grid.appendChild(c);
+    });
+    sec.appendChild(grid);
+    box.appendChild(sec);
+  });
+}
+$("#entry-album").addEventListener("click", ()=>{ audio(); sTap(); go("album"); renderAlbum(); });
 
 /* ============ 拼音拼读（声母 + 韵母 → 音节） ============ */
 const SPELL = [
@@ -1064,6 +1195,45 @@ function spellOptions(q){
   return shuffle(Array.from(opts));
 }
 
+/* ============ 凑十法 / 借十法 可视化演示 ============ */
+let vizTimers = [];
+function clearViz(){ vizTimers.forEach(clearTimeout); vizTimers = []; }
+function vizLater(fn, ms){ vizTimers.push(setTimeout(fn, ms)); }
+function buildMethodViz(q){
+  clearViz();
+  $("#method-viz").style.display = "block";
+  const frames = $("#viz-frames");
+  const steps = $("#viz-steps");
+  steps.textContent = "";
+  frames.innerHTML = "";
+  if(q.kind === "add10"){
+    frames.innerHTML = '<div class="ten-frame" id="vf-l"></div><div class="ten-frame" id="vf-r"></div>';
+    const L = $("#vf-l"), R = $("#vf-r");
+    for(let i=0;i<10;i++) L.innerHTML += '<span class="ten-cell'+(i<q.a?"":" off")+'"></span>';
+    for(let i=0;i<10;i++) R.innerHTML += '<span class="ten-cell'+(i<q.b?" alt":" off")+'"></span>';
+    for(let k=1;k<=q.need;k++){
+      vizLater(()=>{
+        L.children[q.a+k-1].className = "ten-cell green";
+        R.children[q.b-k].className = "ten-cell off";
+      }, 500 + k*450);
+    }
+    vizLater(()=>{
+      steps.textContent = q.a+" + "+q.need+" = 10，10 再加 "+q.rest+" 是几？";
+    }, 500 + q.need*450 + 400);
+  }else if(q.kind === "sub10"){
+    frames.innerHTML = '<div class="ten-frame" id="vf-l"></div><div class="rest-dots" id="vf-rest"></div>';
+    const L = $("#vf-l"), R = $("#vf-rest");
+    for(let i=0;i<10;i++) L.innerHTML += '<span class="ten-cell"></span>';
+    for(let i=0;i<q.rest;i++) R.innerHTML += '<span class="ten-cell alt"></span>';
+    for(let k=1;k<=q.b;k++){
+      vizLater(()=>{ L.children[10-k].className = "ten-cell cut"; }, 500 + k*350);
+    }
+    vizLater(()=>{
+      steps.textContent = "10 - "+q.b+" = "+(10-q.b)+"，再加 "+q.rest+" 是几？";
+    }, 500 + q.b*350 + 400);
+  }
+}
+
 function startGame(){
   G.idx = 0; G.stars = 0; G.locked = false;
   if(isMathTheme(G.theme) || G.theme === "spell"){
@@ -1085,6 +1255,8 @@ function startGame(){
 }
 function renderRound(){
   G.locked = false;
+  clearViz();
+  $("#method-viz").style.display = "none";
   G.current = G.queue[G.idx];
   const isMath = !!G.current.math;
   const isSpell = !!G.current.spell;
@@ -1098,7 +1270,11 @@ function renderRound(){
   if(isMath){
     $("#math-expr").textContent = G.current.text;
     const tg = $("#ten-grid");
-    if(G.current.dots != null){
+    if(G.current.kind === "add10" || G.current.kind === "sub10"){
+      tg.style.display = "none"; tg.innerHTML = "";
+      buildMethodViz(G.current);
+    }
+    else if(G.current.dots != null){
       tg.style.display = "grid";
       tg.innerHTML = "";
       for(let d=0; d<10; d++){
@@ -1228,6 +1404,7 @@ function finishGame(){
   $("#r-title").textContent = title;
   $("#r-en").textContent = en;
   $("#r-desc").textContent = desc;
+  $("#r-card").textContent = cardAwardText(awardCard(G.theme));
   sWin();
   if(mathMode) speak("你真棒！", null, null, "zh-CN");
   else speak(en);
@@ -1240,6 +1417,9 @@ $("#listen-btn").addEventListener("click", ()=>{
   else speak(phrase(G.current));
 });
 $("#replay-btn").addEventListener("click", ()=>{ sTap(); startGame(); });
+$("#viz-replay").addEventListener("click", ()=>{
+  if(G.current && (G.current.kind === "add10" || G.current.kind === "sub10")){ sTap(); buildMethodViz(G.current); }
+});
 document.querySelectorAll("#game-theme-tabs .theme-tab").forEach(b=>{
   b.addEventListener("click", ()=>{
     if(G.theme === b.dataset.gtheme && $("#game-result").style.display === "none") return;
@@ -1420,6 +1600,7 @@ function pickOrder(i, el){
         $("#order-play").style.display = "none";
         $("#order-result").style.display = "block";
         $("#o-star-num").textContent = O.total;
+        $("#o-r-card").textContent = cardAwardText(awardCard("order"));
         sWin();
         burstStars(window.innerWidth/2, window.innerHeight*0.3, 20);
         /* 把孩子排好的一天完整读出来 */
@@ -1447,6 +1628,7 @@ if(directView === "cards"){ go("cards"); }
 else if(directView === "game"){ go("game"); startGame(); }
 else if(directView === "match"){ go("match"); startMatch(); }
 else if(directView === "order"){ go("order"); startOrder(); }
+else if(directView === "album"){ go("album"); renderAlbum(); }
 </script>
 </body>
 </html>
