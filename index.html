@@ -124,6 +124,8 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .entry.match{background:var(--green);color:#fff;}
 .entry.order{background:var(--purple);color:#fff;}
 .home-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:8px;}
+.tts-tip{background:var(--yellow-soft);border-radius:16px;padding:12px 14px;font-size:12px;
+  font-weight:600;line-height:1.7;margin-top:16px;text-align:left;}
 
 /* ============ 看词选图 / 排一排 ============ */
 .play-tip{font-size:14px;font-weight:700;opacity:.6;text-align:center;margin:0 0 16px;}
@@ -401,6 +403,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
+    <p class="tts-tip" id="tts-tip" style="display:none"></p>
     <p class="home-tip">🔊 记得打开声音，效果更好哦</p>
   </section>
 
@@ -775,6 +778,7 @@ function voiceScore(v){
   if(/enhanced/i.test(v.name)) s += 100;
   if(/siri/i.test(v.name)) s += 40;
   if(/Ava|Zoe|Allison|Alex|Nicky|Joelle|Evan/i.test(v.name)) s += 20;
+  if(/google|microsoft/i.test(v.name)) s += 15;
   if(/Samantha/i.test(v.name)) s += 10;
   if(/en[-_]US/i.test(v.lang)) s += 8;
   return s;
@@ -785,6 +789,7 @@ function zhVoiceScore(v){
   if(/enhanced/i.test(v.name)) s += 100;
   if(/siri/i.test(v.name)) s += 40;
   if(/Ting-?Ting|Mei-?Jia|Sin-?ji|Li-?mu|Ya-?yao/i.test(v.name)) s += 20;
+  if(/google|microsoft|iflytek|讯飞/i.test(v.name)) s += 15;
   if(/zh[-_]CN/i.test(v.lang)) s += 8;
   return s;
 }
@@ -815,10 +820,33 @@ function speak(text, rate, onend, lang){
 }
 function hush(){ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} }
 
+/* 发音环境检测：微信内 / 不支持 / 语音列表为空时给出引导 */
+function checkTTS(){
+  const tip = $("#tts-tip");
+  if(!tip) return;
+  const show = text => { tip.textContent = text; tip.style.display = "block"; };
+  if(/MicroMessenger/i.test(navigator.userAgent)){
+    show("微信里可能播不出声音：点右上角「···」→ 用浏览器打开（推荐手机 Chrome），发音就能用了。");
+    return;
+  }
+  if(!("speechSynthesis" in window)){
+    show("当前浏览器不支持语音朗读。请改用手机 Chrome 打开本页；若仍无声音，请在系统设置里启用「文字转语音（TTS）」。");
+    return;
+  }
+  setTimeout(()=>{
+    try{
+      if(!speechSynthesis.getVoices().length){
+        show("如果没有声音：安卓手机请用 Chrome 打开，并确认系统「文字转语音」已启用（一般在 设置 → 系统 → 语言与输入 → 文字转语音）。");
+      }
+    }catch(e){}
+  }, 2500);
+}
+
 /* ============ 音效（WebAudio 合成，无音频文件） ============ */
 let AC = null;
 function audio(){
   try{
+    loadVoices();
     if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
     if(AC.state === "suspended") AC.resume();
     return AC;
@@ -1413,6 +1441,7 @@ $("#order-replay").addEventListener("click", ()=>{ sTap(); startOrder(); });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden) hush(); });
 
 /* 支持 ?view=cards / game / match / order 直达玩法 */
+checkTTS();
 const directView = new URLSearchParams(location.search).get("view");
 if(directView === "cards"){ go("cards"); }
 else if(directView === "game"){ go("game"); startGame(); }
