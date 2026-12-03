@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#FFF3D9">
+<meta name="theme-color" content="#F6F4EC">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><path d='M100,15 L123.5,67.6 L180.8,73.7 L138,112.4 L150,168.8 L100,140 L50,168.8 L62,112.4 L19.2,73.7 L76.5,67.6 Z' fill='%23FFD54D' stroke='%23FFD54D' stroke-width='30' stroke-linejoin='round'/></svg>">
 <meta name="description" content="英语小乐园：适合 3-8 岁孩子的英语启蒙小乐园，图词点读卡 + 听音闯关游戏，点一点就发音，无需联网。">
 <title>英语小乐园 · 儿童英语启蒙</title>
 <style>
@@ -126,6 +128,26 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 .home-tip{text-align:center;font-size:13px;font-weight:600;opacity:.55;margin-top:8px;}
 .tts-tip{background:var(--yellow-soft);border-radius:16px;padding:12px 14px;font-size:12px;
   font-weight:600;line-height:1.7;margin-top:16px;text-align:left;}
+.quick-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 2px;}
+.quick-nav button{background:var(--card);border-radius:999px;box-shadow:var(--shadow-sm);
+  padding:8px 15px;font-size:13px;font-weight:800;transition:transform .15s;}
+.quick-nav button:active{transform:scale(.93);}
+.theme-tabs{mask-image:linear-gradient(to right,#000 93%,transparent);
+  -webkit-mask-image:linear-gradient(to right,#000 93%,transparent);}
+.hint-glow{animation:glow 1s ease-in-out infinite;}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(31,191,154,0)}50%{box-shadow:0 0 0 5px rgba(31,191,154,.45)}}
+.album-card .a-new{position:absolute;top:-6px;left:-4px;background:var(--red);color:#fff;
+  font-size:9px;font-weight:800;border-radius:999px;padding:2px 6px;letter-spacing:.5px;}
+#card-pop{position:fixed;inset:0;background:rgba(32,32,30,.45);z-index:70;display:none;
+  align-items:center;justify-content:center;}
+#card-pop .pop-body{background:var(--card);border-radius:32px;box-shadow:var(--shadow);
+  padding:36px 48px;text-align:center;animation:popIn .25s ease both;}
+#card-pop .pop-icon{font-size:84px;display:block;line-height:1.2;}
+#card-pop .pop-name{font-size:24px;font-weight:800;margin-top:12px;}
+#card-pop .pop-count{font-size:14px;font-weight:700;opacity:.6;margin-top:8px;}
+.auto-read{display:block;margin:14px auto 0;background:var(--blue-soft);color:var(--blue);
+  border-radius:999px;padding:9px 22px;font-size:14px;font-weight:800;transition:transform .15s;}
+.auto-read:active{transform:scale(.94);}
 
 /* ============ 看词选图 / 排一排 ============ */
 .play-tip{font-size:14px;font-weight:700;opacity:.6;text-align:center;margin:0 0 16px;}
@@ -378,6 +400,13 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <h1 class="home-title"><span class="t1">英语</span><span class="t2">小</span><span class="t3">乐园</span></h1>
       <p class="home-sub">ENGLISH FUN LAND</p>
     </div>
+    <div class="quick-nav">
+      <button data-anchor="sec-en">英语</button>
+      <button data-anchor="sec-math">数学</button>
+      <button data-anchor="sec-pinyin">拼音</button>
+      <button data-anchor="sec-album">🎴 集卡</button>
+      <button id="sound-toggle" aria-label="声音开关">🔊</button>
+    </div>
     <div class="mascot">
       <span class="m-star s1">✦</span>
       <svg viewBox="0 0 200 200" role="img" aria-label="吉祥物小星">
@@ -394,7 +423,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <span class="m-star s2">✦</span>
     </div>
     <p class="bubble">Hi！我是小星，点一点，跟我一起开口说英语～</p>
-    <p class="home-sec">ENGLISH · 英语</p>
+    <p class="home-sec" id="sec-en">ENGLISH · 英语</p>
     <button class="entry cards" id="entry-cards">
       <span class="e-icon">🎴</span>
       <span>
@@ -428,7 +457,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
-    <p class="home-sec">数学 · 数感启蒙</p>
+    <p class="home-sec" id="sec-math">数学 · 数感启蒙</p>
     <button class="entry math" id="entry-math">
       <span class="e-icon">🔟</span>
       <span>
@@ -437,7 +466,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
-    <p class="home-sec">拼音 · 幼小衔接</p>
+    <p class="home-sec" id="sec-pinyin">拼音 · 幼小衔接</p>
     <button class="entry pinyin" id="entry-pinyin">
       <span class="e-icon">🔤</span>
       <span>
@@ -454,7 +483,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       </span>
       <span class="e-arrow">›</span>
     </button>
-    <p class="home-sec">我的收集</p>
+    <p class="home-sec" id="sec-album">我的收集</p>
     <button class="entry album" id="entry-album">
       <span class="e-icon">🎴</span>
       <span>
@@ -512,6 +541,7 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
       <button class="nav-btn" id="next-card" aria-label="下一张">›</button>
     </div>
     <p class="swipe-tip">👉 左右滑动卡片，也能翻页哦</p>
+    <button class="auto-read" id="auto-read">▶ 自动连读</button>
   </section>
 
   <!-- ============ 闯关游戏 ============ -->
@@ -676,6 +706,13 @@ body:not([data-view="home"]) .deco-cloud{display:none;}
 
 <div id="fx" aria-hidden="true"></div>
 <div id="toast" aria-hidden="true"></div>
+<div id="card-pop">
+  <div class="pop-body">
+    <span class="pop-icon" id="pop-icon">🦁</span>
+    <p class="pop-name" id="pop-name">动物</p>
+    <p class="pop-count" id="pop-count"></p>
+  </div>
+</div>
 
 <script>
 /* ============ 词库 ============ */
@@ -857,6 +894,8 @@ const THEMES = {
 };
 
 const $ = s => document.querySelector(s);
+let SOUND_ON = true;
+try{ SOUND_ON = localStorage.getItem("kids-sound") !== "off"; }catch(e){}
 const shuffle = a => { const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
 
 /* ============ 发音（iOS 自带英文语音） ============ */
@@ -892,6 +931,7 @@ function loadVoices(){
 }
 if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 function speak(text, rate, onend, lang){
+  if(!SOUND_ON){ if(onend) onend(); return; }
   try{
     if(!("speechSynthesis" in window)){ if(onend) onend(); return; }
     speechSynthesis.cancel();
@@ -942,6 +982,7 @@ function audio(){
   }catch(e){ return null; }
 }
 function beep(freq, delay, dur, type, vol){
+  if(!SOUND_ON) return;
   const ac = audio(); if(!ac) return;
   const o = ac.createOscillator(), g = ac.createGain();
   o.type = type || "triangle"; o.frequency.value = freq;
@@ -990,6 +1031,7 @@ function showToast(text){
 /* ============ 视图切换 ============ */
 function go(name){
   hush();
+  stopAutoRead();
   document.body.dataset.view = name;
   document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
   $("#view-"+name).classList.add("active");
@@ -1041,12 +1083,14 @@ function renderCard(){
   art.classList.remove("bounce"); void art.offsetWidth; art.classList.add("bounce");
 }
 function flipCard(d){
+  stopAutoRead();
   const len = currentWords().length;
   C.idx = (C.idx + d + len) % len;
   sTap(); renderCard();
   setTimeout(speakCard, 150);
 }
 function readCard(){
+  stopAutoRead();
   speakCard();
   sTap();
   const art = $("#card-art");
@@ -1055,25 +1099,59 @@ function readCard(){
   r.className = "ripple"; art.appendChild(r);
   setTimeout(()=>r.remove(), 650);
 }
-$("#flashcard").addEventListener("click", readCard);
+$("#flashcard").addEventListener("click", ()=>{ if(touchMoved) return; readCard(); });
 $("#prev-card").addEventListener("click", ()=>flipCard(-1));
 $("#next-card").addEventListener("click", ()=>flipCard(1));
 document.querySelectorAll("#theme-tabs .theme-tab").forEach(b=>{
   b.addEventListener("click", ()=>{
     if(C.theme === b.dataset.theme) return;
     C.theme = b.dataset.theme; C.idx = 0;
+    stopAutoRead();
     sTap(); renderCard();
     setTimeout(speakCard, 200);
   });
 });
-/* 滑动翻卡 */
-let touchX = null;
-$("#flashcard").addEventListener("touchstart", e=>{ touchX = e.touches[0].clientX; }, {passive:true});
+/* 滑动翻卡（与点击发音区分手势） */
+let touchX = null, touchMoved = false;
+
+/* 自动连读 */
+let autoRead = false, autoStart = 0;
+function stopAutoRead(){
+  autoRead = false;
+  const b = $("#auto-read");
+  if(b) b.textContent = "▶ 自动连读";
+}
+function autoStep(){
+  if(!autoRead) return;
+  renderCard();
+  speak(phrase(currentWord()), null, ()=>{
+    if(!autoRead) return;
+    setTimeout(()=>{
+      if(!autoRead) return;
+      const next = (C.idx + 1) % currentWords().length;
+      if(next === autoStart){ stopAutoRead(); return; }
+      C.idx = next;
+      autoStep();
+    }, 300);
+  }, THEMES[C.theme].lang);
+}
+$("#auto-read").addEventListener("click", ()=>{
+  if(autoRead){ stopAutoRead(); hush(); return; }
+  sTap();
+  autoRead = true; autoStart = C.idx;
+  $("#auto-read").textContent = "⏸ 停止";
+  autoStep();
+});
+$("#flashcard").addEventListener("touchstart", e=>{ touchX = e.touches[0].clientX; touchMoved = false; }, {passive:true});
+$("#flashcard").addEventListener("touchmove", e=>{
+  if(touchX !== null && Math.abs(e.touches[0].clientX - touchX) > 10) touchMoved = true;
+}, {passive:true});
 $("#flashcard").addEventListener("touchend", e=>{
   if(touchX === null) return;
   const dx = e.changedTouches[0].clientX - touchX;
   touchX = null;
   if(Math.abs(dx) > 48) flipCard(dx < 0 ? 1 : -1);
+  setTimeout(()=>{ touchMoved = false; }, 350);
 }, {passive:true});
 
 /* ============ 听音闯关 ============ */
@@ -1311,6 +1389,7 @@ function awardCard(id){
   const cards = loadCards();
   cards[id] = (cards[id]||0) + 1;
   saveCards(cards);
+  if(cards[id] === 1){ try{ localStorage.setItem("kids-cards-new", id); }catch(e){} }
   return { def:def, count:cards[id], isNew:cards[id]===1 };
 }
 function cardAwardText(a){
@@ -1320,6 +1399,8 @@ function cardAwardText(a){
 }
 function renderAlbum(){
   const cards = loadCards();
+  let newId = null;
+  try{ newId = localStorage.getItem("kids-cards-new"); }catch(e){}
   $("#album-total").textContent = Object.keys(cards).filter(k=>cards[k]>0).length + " / " + CARD_DEFS.length;
   const box = $("#album-groups");
   box.innerHTML = "";
@@ -1335,14 +1416,45 @@ function renderAlbum(){
       c.className = "album-card" + (n ? "" : " locked");
       c.innerHTML = '<span class="a-icon">'+(n?d.icon:"❓")+'</span>'
         + '<span class="a-name">'+d.name+'</span>'
-        + (n>1?'<span class="a-count">×'+n+'</span>':"");
+        + (n>1?'<span class="a-count">×'+n+'</span>':"")
+        + (n && d.id===newId?'<span class="a-new">NEW</span>':"");
+      if(n) c.addEventListener("click", ()=>openCardPop(d, n));
       grid.appendChild(c);
     });
     sec.appendChild(grid);
     box.appendChild(sec);
   });
 }
+function openCardPop(def, n){
+  sTap();
+  $("#pop-icon").textContent = def.icon;
+  $("#pop-name").textContent = def.name;
+  $("#pop-count").textContent = "已集 "+n+" 张";
+  $("#card-pop").style.display = "flex";
+  try{
+    if(localStorage.getItem("kids-cards-new") === def.id){
+      localStorage.removeItem("kids-cards-new");
+      const badge = document.querySelector(".album-card .a-new");
+      if(badge) badge.remove();
+    }
+  }catch(e){}
+}
+$("#card-pop").addEventListener("click", ()=>{ $("#card-pop").style.display = "none"; });
 $("#entry-album").addEventListener("click", ()=>{ audio(); sTap(); go("album"); renderAlbum(); });
+document.querySelectorAll(".quick-nav [data-anchor]").forEach(b=>{
+  b.addEventListener("click", ()=>{
+    sTap();
+    const el = document.getElementById(b.dataset.anchor);
+    if(el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  });
+});
+$("#sound-toggle").addEventListener("click", ()=>{
+  SOUND_ON = !SOUND_ON;
+  try{ localStorage.setItem("kids-sound", SOUND_ON ? "on" : "off"); }catch(e){}
+  if(!SOUND_ON) hush();
+  $("#sound-toggle").textContent = SOUND_ON ? "🔊" : "🔇";
+});
+$("#sound-toggle").textContent = SOUND_ON ? "🔊" : "🔇";
 
 /* ============ 拼音拼读（声母 + 韵母 → 音节） ============ */
 const SPELL = [
@@ -1431,7 +1543,7 @@ function refreshGameTabs(){
     math ? "数学小闯关" : (spell ? "拼读拼一拼" : "听音大闯关");
 }
 function startGame(){
-  G.idx = 0; G.stars = 0; G.locked = false;
+  G.idx = 0; G.stars = 0; G.locked = false; G.streak = 0;
   if(isMathTheme(G.theme) || G.theme === "spell"){
     G.queue = [];
     for(let i=0;i<G.total;i++) G.queue.push(genQuestion(G.theme));
@@ -1449,6 +1561,7 @@ function startGame(){
 }
 function renderRound(){
   G.locked = false;
+  G.wrongCount = 0;
   clearViz();
   $("#method-viz").style.display = "none";
   G.current = G.queue[G.idx];
@@ -1553,8 +1666,14 @@ function pick(i, el, ev){
     $("#star-num").textContent = G.stars;
     el.classList.add("correct");
     const praise = PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    G.streak = (G.streak || 0) + 1;
     sCorrect();
-    showToast((isMath || isSpell) ? "真棒！" : praise);
+    if(G.streak > 0 && G.streak % 3 === 0){
+      showToast("🔥 连对 "+G.streak+" 题！");
+      burstStars(window.innerWidth/2, window.innerHeight*0.35, 24);
+    }else{
+      showToast((isMath || isSpell) ? "真棒！" : praise);
+    }
     const x = ev && ev.clientX ? ev.clientX : window.innerWidth/2;
     const y = ev && ev.clientY ? ev.clientY : window.innerHeight/2;
     burstStars(x, y, 14);
@@ -1581,6 +1700,15 @@ function pick(i, el, ev){
     }
     setTimeout(advance, 5000);
   }else{
+    G.streak = 0;
+    G.wrongCount = (G.wrongCount || 0) + 1;
+    if(G.wrongCount >= 2){
+      const ci = (isMath || isSpell)
+        ? G.options.findIndex(o=>o===G.current.answer)
+        : G.options.findIndex(o=>o.en===G.current.en);
+      const cel = document.querySelectorAll("#options .option")[ci];
+      if(cel) cel.classList.add("hint-glow");
+    }
     sWrong();
     el.classList.add("wrong","shake");
     setTimeout(()=>el.classList.remove("shake"), 450);
@@ -1793,6 +1921,7 @@ function pickOrder(i, el){
   if(!w) return;
   const expected = O.list[O.step];
   if(w.en === expected.en){
+    O.wrong = 0;
     O.pool[i] = null;
     O.step++;
     $("#order-done").textContent = O.step;
@@ -1812,6 +1941,12 @@ function pickOrder(i, el){
       }, 900);
     }
   }else{
+    O.wrong = (O.wrong || 0) + 1;
+    if(O.wrong >= 2){
+      const ci = O.pool.findIndex(x=>x && x.en===expected.en);
+      const cel = document.querySelectorAll("#order-pool .pool-card")[ci];
+      if(cel) cel.classList.add("hint-glow");
+    }
     sWrong();
     el.classList.add("shake");
     setTimeout(()=>el.classList.remove("shake"), 450);
