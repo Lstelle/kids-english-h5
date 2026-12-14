@@ -958,6 +958,10 @@ function checkTTS(){
     show("微信里可能播不出声音：点右上角「···」→ 用浏览器打开（推荐手机 Chrome），发音就能用了。");
     return;
   }
+  if(!SOUND_ON){
+    show("🔇 声音已关闭：点上方快捷栏最右边的按钮（🔇），就能重新打开声音。");
+    return;
+  }
   if(!("speechSynthesis" in window)){
     show("当前浏览器不支持语音朗读。请改用手机 Chrome 打开本页；若仍无声音，请在系统设置里启用「文字转语音（TTS）」。");
     return;
@@ -1453,6 +1457,14 @@ $("#sound-toggle").addEventListener("click", ()=>{
   try{ localStorage.setItem("kids-sound", SOUND_ON ? "on" : "off"); }catch(e){}
   if(!SOUND_ON) hush();
   $("#sound-toggle").textContent = SOUND_ON ? "🔊" : "🔇";
+  const tip = $("#tts-tip");
+  if(!SOUND_ON){
+    tip.textContent = "🔇 声音已关闭：点上方快捷栏最右边的按钮（🔇），就能重新打开声音。";
+    tip.style.display = "block";
+  }else{
+    tip.style.display = "none";
+    checkTTS();
+  }
 });
 $("#sound-toggle").textContent = SOUND_ON ? "🔊" : "🔇";
 
